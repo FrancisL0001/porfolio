@@ -1,0 +1,18 @@
+# Claude Skills
+.claude
+
+# secrets
+.env
+
+# node_modules
+node_modules/
+
+# logs
+logs/
+
+# OS generated files
+.DS_Store
+
+# virtual environments
+.venv/
+
