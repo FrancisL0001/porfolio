@@ -59,6 +59,9 @@ src/backend/.venv/bin/pytest
 | `ENVIRONMENT` | `development` | `development`, `test` or `production`. Production disables API docs. |
 | `DATABASE_URL` | local Docker Postgres | SQLAlchemy URL, e.g. `postgresql+psycopg://user:pass@host:5432/db` |
 | `CORS_ORIGINS` | _(empty)_ | Comma-separated origins. Leave empty when the frontend proxies `/api` (dev and prod). |
+| `CONTACT_RATE_LIMIT` | `5` | Contact submissions allowed per client per window. |
+| `CONTACT_RATE_WINDOW_SECONDS` | `3600` | Rate-limit window. The limiter is in-memory: per instance, reset on restart. |
+| `CLIENT_IP_HEADER` | _(unset)_ | Header with the real client IP behind a trusted proxy (e.g. `x-real-ip`). Only set it if the proxy overwrites that header; otherwise clients can spoof it. |
 
 ## Layout
 
@@ -81,5 +84,6 @@ migrations/     # Alembic migrations
 | GET | `/api/health` | Liveness + database reachability |
 | GET | `/api/experiences` | Published experiences, oldest first. Dates are `YYYY-MM`; `end: null` means ongoing. |
 | GET | `/api/projects` | Published projects by `position`, then newest first. Dates are `YYYY-MM` or `null`. |
+| POST | `/api/contact` | Store a contact message. `201` on success, `422` on invalid input, `429` (+ `Retry-After`) when rate limited. A filled `website` honeypot returns `201` but stores nothing. |
 
 Project screenshots: put files in the repo's `public/projects/` and set `image_url` to `/projects/<file>` (alt text is required by the database).

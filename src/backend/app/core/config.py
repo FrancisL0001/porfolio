@@ -14,6 +14,13 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://portfolio:portfolio@localhost:5433/portfolio"
     cors_origins: Annotated[list[str], NoDecode] = []
 
+    # Contact form abuse protection.
+    contact_rate_limit: int = 5
+    contact_rate_window_seconds: int = 3600
+    # Header carrying the real client IP when behind a trusted proxy (e.g. "x-real-ip").
+    # Leave unset unless the proxy overwrites it: a client-controlled header lets anyone dodge the limit.
+    client_ip_header: str | None = None
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import experiences, health, projects
+from app.api import contact, experiences, health, projects
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import RateLimiter
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,12 +22,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=settings.cors_origins,
             allow_credentials=True,
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            expose_headers=["Retry-After"],
             allow_headers=["Content-Type"],
         )
+
+    app.state.settings = settings
+    app.state.contact_limiter = RateLimiter(settings.contact_rate_limit, settings.contact_rate_window_seconds)
 
     app.include_router(health.router, prefix="/api")
     app.include_router(experiences.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
+    app.include_router(contact.router, prefix="/api")
     return app
 
 

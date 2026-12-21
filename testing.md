@@ -67,7 +67,12 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Clicking a tab shows its skills; every category and skill from the content file is reachable.
   - Pill moves without animation under reduced motion. _Manual check: jsdom does not run layout animations._
 - Tab keyboard logic (pure): next/previous wrap, Home/End, unrelated keys ignored.
-- Contact: required fields, length limits, success/error states, button disabled while submitting.
+- Contact:
+  - Fields have labels, `required`, and max lengths matching the API.
+  - Submitting sends exactly name/email/message/website; the button is disabled and shows progress while sending.
+  - Success replaces the form with a confirmation; the form can be reset to send another.
+  - 422 maps server errors onto the matching fields; 429 says to try later; network errors say it couldn't send. Typed input survives every error.
+  - The honeypot field is hidden from people and assistive tech and is not in the tab order.
 
 ### Admin (`/lfs`)
 - Not linked anywhere in public navigation.
@@ -111,6 +116,17 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Seeds sample experiences and projects into an empty database; refuses if either table has rows unless reset is requested.
 - Refuses to run when `ENVIRONMENT=production`.
 - `POST` contact: valid message is stored; honeypot-filled submissions are dropped silently; rate limited per client.
+
+### Contact API (`POST /api/contact`)
+- Valid message → 201 `{"status": "received"}` and one stored row (name/email trimmed).
+- Honeypot filled → identical 201 response, nothing stored.
+- 422 for: missing fields, blank/whitespace-only, over max length, message under min length, malformed email, unknown fields, NUL characters (Postgres rejects them; must never become a 500).
+- Markup and SQL-looking text are stored verbatim as inert data.
+- Rate limit: the (limit+1)th attempt from one client within the window → 429 with `Retry-After`; invalid and honeypot attempts count too; other clients are unaffected; the window expires.
+- Never exposes stored messages (no GET on this route).
+
+### Rate limiter (pure, fake clock)
+- Allows up to `limit` hits per key per window; reports seconds until the next allowed hit; forgets expired hits; keys are independent.
 
 ### Admin API
 - Create / update / delete for projects and experiences, list / delete for messages.
