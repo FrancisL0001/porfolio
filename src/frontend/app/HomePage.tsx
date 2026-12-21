@@ -1,12 +1,14 @@
 import type { ComponentType } from "react";
 import { Section } from "../components/Section";
 import { About } from "../sections/about/About";
+import { Experience } from "../sections/experience/Experience";
 import { Hero } from "../sections/hero/Hero";
 import { SECTIONS, type SectionId } from "./sections";
 
 /** Section bodies built so far. Unbuilt sections render as empty, titled shells. */
 const SECTION_BODIES: Partial<Record<SectionId, ComponentType>> = {
   about: About,
+  experience: Experience,
 };
 
 export function HomePage() {

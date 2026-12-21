@@ -7,6 +7,7 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 
 - Test behavior a visitor or the admin can observe, not implementation details.
 - Mock only at true boundaries (network in frontend tests, clock where needed). No mocking of our own modules.
+- Frontend tests never touch the network: `fetch` fails by default (the API-down path); tests that need data stub it explicitly.
 - Every bug gets an entry in the regression log below **and** a test that reproduces it.
 - Animations are progressive enhancement: content must be present and usable with motion disabled.
 
