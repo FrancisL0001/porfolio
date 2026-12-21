@@ -6,6 +6,10 @@ export const profile = {
   name: "Francois Leutou",
   summary: "Math-CS at Brown University. I build full-stack web apps and machine learning systems.",
   tags: ["software engineering", "machine learning", "system design"],
+  links: [
+    { label: "GitHub", href: "https://github.com/FrancisL0001" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/francois-leutou" },
+  ],
   about: [
     "I'm a Mathematics-Computer Science student at Brown University with a passion for software engineering, machine learning, and a growing interest in system design and architecture. I enjoy exploring new technologies and frameworks, and I'm always looking for opportunities to apply my skills to real-world problems.",
     "In my free time, I work on personal projects, read, hike, and play chess. I built a chess engine in Python and I'm now optimizing it with C++ for performance.",

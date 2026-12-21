@@ -35,6 +35,7 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Hero:
   - Name is the page's only `h1`; summary and tags render as text (not images).
   - "See my work" links to `#projects`, "Get in touch" to `#contact`.
+  - GitHub and LinkedIn links open in a new tab with `rel="noopener"` and announce that to screen readers.
   - All content is present immediately with reduced motion (no hidden-until-animated text).
 - About:
   - Heading, bio paragraphs, and hobbies render from the content file.

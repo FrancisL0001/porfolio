@@ -26,6 +26,18 @@ describe("hero", () => {
     expect(screen.getByRole("link", { name: /get in touch/i }).getAttribute("href")).toBe("#contact");
   });
 
+  it("links to GitHub and LinkedIn in a new tab, safely", () => {
+    renderApp("/");
+    const list = screen.getByRole("list", { name: "Elsewhere" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(profile.links.map((l) => l.href));
+    for (const link of links) {
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toContain("noopener");
+      expect(link.getAttribute("aria-label")).toMatch(/opens in a new tab/);
+    }
+  });
+
   it("starts fully visible with reduced motion", () => {
     setMediaQueries([REDUCED_MOTION]);
     renderApp("/");

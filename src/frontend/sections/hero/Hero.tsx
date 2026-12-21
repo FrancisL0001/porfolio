@@ -1,4 +1,4 @@
-import { ArrowDown, Send } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Send } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import { profile } from "../../content/profile";
 import { Magnetic } from "../../effects/Magnetic";
@@ -70,6 +70,27 @@ export function Hero() {
             </a>
           </Magnetic>
         </motion.div>
+
+        <motion.ul variants={item} aria-label="Elsewhere" className="mt-8 flex gap-6">
+          {profile.links.map(({ label, href }) => (
+            <li key={label}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} (opens in a new tab)`}
+                className="group flex min-h-11 items-center gap-1 font-mono text-sm text-muted transition-colors duration-200 hover:text-fg"
+              >
+                {label.toLowerCase()}
+                <ArrowUpRight
+                  aria-hidden
+                  size={14}
+                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+            </li>
+          ))}
+        </motion.ul>
       </motion.div>
     </section>
   );
