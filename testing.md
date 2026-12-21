@@ -44,7 +44,12 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Magnetic: no offset at element center; offset scales with distance and never exceeds `strength × half-size`.
   - Velocity tilt: zero velocity gives zero tilt; tilt follows velocity sign; clamped to the max angle.
   - Both effects apply no transform with `prefers-reduced-motion: reduce` or on coarse (touch) pointers.
-- Experience (3D flythrough): items render in chronological order; reduced-motion falls back to a flat list.
+- Experience (3D flythrough):
+  - Items render oldest → newest; dates show as "Mon YYYY", a missing end date as "Present".
+  - Loading shows skeletons; error shows a message and a working retry; empty list shows an empty state.
+  - Reduced motion renders a flat timeline with every entry visible.
+  - All entries live in one ordered list in DOM order, whatever the visual depth.
+- API data parsing (`api/experiences.ts`): rejects missing fields, wrong types, and malformed month strings.
 - Projects (cylinder carousel): keyboard arrows rotate; each card reachable via Tab; works with 0, 1, and many projects.
 - Skills: _TBD_
 - Contact: required fields, length limits, success/error states, button disabled while submitting.
@@ -72,6 +77,19 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 
 ### Public API
 - `GET` projects / experiences return only published items, in the defined order.
+- `GET /api/experiences`:
+  - Empty table → `[]`.
+  - Ordered by start month ascending; ties broken by end month (ongoing last), then id.
+  - Dates serialized as `YYYY-MM`; ongoing roles have `end: null`.
+  - Never exposes `published`, `created_at`, `updated_at`.
+- Database: end date before start date is rejected by a DB constraint.
+
+### Migrations
+- `alembic upgrade head` on an empty database produces exactly the schema the models declare (no drift).
+
+### Dev seed
+- Seeds sample data into an empty database; refuses a non-empty one unless reset is requested.
+- Refuses to run when `ENVIRONMENT=production`.
 - `POST` contact: valid message is stored; honeypot-filled submissions are dropped silently; rate limited per client.
 
 ### Admin API

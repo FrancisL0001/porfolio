@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app.core.config import Settings
 from app.core.db import get_db
 from app.main import create_app
-from app.models.base import Base
+from app.models import Base  # importing the package registers every model
 
 
 @pytest.fixture

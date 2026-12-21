@@ -20,6 +20,17 @@ Start Postgres (from the repo root):
 docker compose up -d db
 ```
 
+## Database
+
+From `src/backend` with the venv active:
+
+```bash
+alembic upgrade head                             # apply migrations
+python -m app.seed                               # sample data for local dev (refuses in production)
+python -m app.seed --reset                       # wipe and re-seed
+alembic revision --autogenerate -m "describe"    # after changing a model; review the file before committing
+```
+
 ## Run
 
 ```bash
@@ -56,7 +67,16 @@ app/
 ├── main.py     # app factory, router registration
 ├── api/        # route handlers only: no business logic
 ├── core/       # config, database session
-└── models/     # SQLAlchemy models
+├── models/     # SQLAlchemy models
+├── schemas/    # Pydantic request/response models (the API contract)
+├── services/   # business logic and queries
+└── seed.py     # dev-only sample data
+migrations/     # Alembic migrations
 ```
 
-`services/` (business logic) and `schemas/` (Pydantic request/response models) are added with the first feature that needs them.
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/health` | Liveness + database reachability |
+| GET | `/api/experiences` | Published experiences, oldest first. Dates are `YYYY-MM`; `end: null` means ongoing. |
