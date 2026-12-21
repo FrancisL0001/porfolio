@@ -3,6 +3,7 @@ import { Section } from "../components/Section";
 import { About } from "../sections/about/About";
 import { Experience } from "../sections/experience/Experience";
 import { Projects } from "../sections/projects/Projects";
+import { Skills } from "../sections/skills/Skills";
 import { Hero } from "../sections/hero/Hero";
 import { SECTIONS, type SectionId } from "./sections";
 
@@ -11,6 +12,7 @@ const SECTION_BODIES: Partial<Record<SectionId, ComponentType>> = {
   about: About,
   experience: Experience,
   projects: Projects,
+  skills: Skills,
 };
 
 export function HomePage() {

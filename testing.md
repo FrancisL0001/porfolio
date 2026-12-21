@@ -61,7 +61,12 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Cards without a screenshot show the generated visual; cards with one use its alt text.
 - Carousel math (pure): face angles evenly spaced; radius large enough that faces never overlap; active index wraps for any rotation (negative, many turns); snapping lands on a face; bring-to-front takes the shortest way round.
 - Project parsing: links that are not `http(s)` (e.g. `javascript:`) are dropped, never rendered.
-- Skills: _TBD_
+- Skills (category tabs with gliding pill):
+  - ARIA tabs pattern: one tablist, each tab controls one tabpanel; only the selected tab is in the tab order.
+  - Arrow keys move selection and focus, wrapping; Home/End jump to first/last.
+  - Clicking a tab shows its skills; every category and skill from the content file is reachable.
+  - Pill moves without animation under reduced motion. _Manual check: jsdom does not run layout animations._
+- Tab keyboard logic (pure): next/previous wrap, Home/End, unrelated keys ignored.
 - Contact: required fields, length limits, success/error states, button disabled while submitting.
 
 ### Admin (`/lfs`)
