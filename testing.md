@@ -51,7 +51,16 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Reduced motion renders a flat timeline with every entry visible.
   - All entries live in one ordered list in DOM order, whatever the visual depth.
 - API data parsing (`data/experiences.ts`): rejects missing fields, wrong types, and malformed month strings.
-- Projects (cylinder carousel): keyboard arrows rotate; each card reachable via Tab; works with 0, 1, and many projects.
+- Projects (cylinder carousel):
+  - Projects render in API order inside one list; loading / error + retry / empty states as for Experience.
+  - Cylinder with 3+ projects; grid with 1–2 projects or reduced motion.
+  - Prev/next buttons and arrow keys rotate one step and wrap around; a live region announces the front project.
+  - Only the front card is in the tab order; clicking a side card brings it to the front instead of opening it.
+  - A drag does not count as a click.
+  - Opening a card shows a dialog with bullets and links; Escape / close button closes it and returns focus to the card.
+  - Cards without a screenshot show the generated visual; cards with one use its alt text.
+- Carousel math (pure): face angles evenly spaced; radius large enough that faces never overlap; active index wraps for any rotation (negative, many turns); snapping lands on a face; bring-to-front takes the shortest way round.
+- Project parsing: links that are not `http(s)` (e.g. `javascript:`) are dropped, never rendered.
 - Skills: _TBD_
 - Contact: required fields, length limits, success/error states, button disabled while submitting.
 
@@ -85,11 +94,16 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Never exposes `published`, `created_at`, `updated_at`.
 - Database: end date before start date is rejected by a DB constraint.
 
+- `GET /api/projects`:
+  - Empty table → `[]`; ordered by `position`, then newest start first (undated last), then id.
+  - Only published; never exposes `published`, `position`, timestamps.
+- Database: project end before start is rejected; an image without alt text is rejected.
+
 ### Migrations
 - `alembic upgrade head` on an empty database produces exactly the schema the models declare (no drift).
 
 ### Dev seed
-- Seeds sample data into an empty database; refuses a non-empty one unless reset is requested.
+- Seeds sample experiences and projects into an empty database; refuses if either table has rows unless reset is requested.
 - Refuses to run when `ENVIRONMENT=production`.
 - `POST` contact: valid message is stored; honeypot-filled submissions are dropped silently; rate limited per client.
 

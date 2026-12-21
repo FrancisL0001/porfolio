@@ -80,3 +80,6 @@ migrations/     # Alembic migrations
 |--------|------|-------------|
 | GET | `/api/health` | Liveness + database reachability |
 | GET | `/api/experiences` | Published experiences, oldest first. Dates are `YYYY-MM`; `end: null` means ongoing. |
+| GET | `/api/projects` | Published projects by `position`, then newest first. Dates are `YYYY-MM` or `null`. |
+
+Project screenshots: put files in the repo's `public/projects/` and set `image_url` to `/projects/<file>` (alt text is required by the database).
