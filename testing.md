@@ -32,8 +32,17 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Network error / non-2xx / malformed JSON → typed error, never an unhandled rejection.
 
 ### Sections (filled in as each section is built)
-- Hero: _TBD_
-- About: _TBD_
+- Hero:
+  - Name is the page's only `h1`; summary and tags render as text (not images).
+  - "See my work" links to `#projects`, "Get in touch" to `#contact`.
+  - All content is present immediately with reduced motion (no hidden-until-animated text).
+- About:
+  - Heading, bio paragraphs, and hobbies render from the content file.
+  - Portrait has descriptive alt text and fixed dimensions (no layout shift).
+- Effects (pure math tested directly, components tested for opt-out):
+  - Magnetic: no offset at element center; offset scales with distance and never exceeds `strength × half-size`.
+  - Velocity tilt: zero velocity gives zero tilt; tilt follows velocity sign; clamped to the max angle.
+  - Both effects apply no transform with `prefers-reduced-motion: reduce` or on coarse (touch) pointers.
 - Experience (3D flythrough): items render in chronological order; reduced-motion falls back to a flat list.
 - Projects (cylinder carousel): keyboard arrows rotate; each card reachable via Tab; works with 0, 1, and many projects.
 - Skills: _TBD_

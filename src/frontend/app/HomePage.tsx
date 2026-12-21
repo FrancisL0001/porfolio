@@ -1,22 +1,26 @@
-import { SECTIONS } from "./sections";
+import type { ComponentType } from "react";
+import { Section } from "../components/Section";
+import { About } from "../sections/about/About";
+import { Hero } from "../sections/hero/Hero";
+import { SECTIONS, type SectionId } from "./sections";
 
-/** Section shells only; each is replaced by its real component as it is built. */
+/** Section bodies built so far. Unbuilt sections render as empty, titled shells. */
+const SECTION_BODIES: Partial<Record<SectionId, ComponentType>> = {
+  about: About,
+};
+
 export function HomePage() {
   return (
     <>
-      <section aria-labelledby="hero-title" className="py-24">
-        <p className="font-mono text-sm text-accent">~/portfolio $</p>
-        <h1 id="hero-title" className="mt-4 font-display text-5xl font-bold tracking-tight md:text-7xl">
-          Francois Leutou
-        </h1>
-      </section>
-      {SECTIONS.map(({ id, label }) => (
-        <section key={id} id={id} aria-labelledby={`${id}-title`} className="border-t border-line py-24">
-          <h2 id={`${id}-title`} className="font-display text-3xl font-semibold">
-            {label}
-          </h2>
-        </section>
-      ))}
+      <Hero />
+      {SECTIONS.map(({ id, label }, i) => {
+        const Body = SECTION_BODIES[id];
+        return (
+          <Section key={id} id={id} index={i + 1} title={label}>
+            {Body && <Body />}
+          </Section>
+        );
+      })}
     </>
   );
 }
