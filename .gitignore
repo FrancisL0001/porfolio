@@ -16,3 +16,12 @@ logs/
 # virtual environments
 .venv/
 
+# Agent Files
+AGENTS.md
+
+# Build output
+dist/
+
+# Python
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Theme values. Components use the Tailwind tokens below, never these directly. */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --fg: #111318;
+  --muted: #4b5563;
+  --line: #d9d7d0;
+  --accent: #4d7c0f;
+  --accent-fg: #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --fg: #e8eaed;
+  --muted: #9aa3ae;
+  --line: #262a31;
+  --accent: #c6ff3d;
+  --accent-fg: #0b0d10;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+
+  /* Agent cursor colors: identical in both themes. */
+  --color-agent-coral: #ff6b5b;
+  --color-agent-cyan: #4cc9f0;
+  --color-agent-violet: #a78bfa;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem; /* keep anchored headings clear of the floating navbar */
+}
+
+body {
+  @apply bg-bg font-sans text-fg antialiased;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-accent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
