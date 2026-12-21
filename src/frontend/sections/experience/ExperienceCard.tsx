@@ -1,5 +1,5 @@
 import type { Experience } from "../../data/experiences";
-import { formatRange } from "./format";
+import { formatRange } from "../../lib/format";
 
 export function ExperienceCard({ experience }: { experience: Experience }) {
   const { role, organization, location, start, end, bullets, tech } = experience;

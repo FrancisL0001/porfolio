@@ -10,14 +10,19 @@ const EXPERIENCES = [
   { id: 2, organization: "Brown CS", role: "Teaching Assistant", location: null, start: "2026-12", end: null, bullets: [], tech: [] },
 ];
 
-/** Stub only the experiences endpoint; anything else is a test bug. */
+/** Stub the experiences endpoint; other sections' requests fail (their API-down path). Returns the experiences calls. */
 function stubExperiences(...responses: Array<() => Promise<Response>>) {
-  const spy = vi.fn(async (url: string) => {
-    if (!url.endsWith("/experiences")) throw new Error(`unexpected fetch: ${url}`);
+  const spy = vi.fn(async () => {
     const next = responses.length > 1 ? responses.shift()! : responses[0]!;
     return next();
   });
-  vi.stubGlobal("fetch", spy);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.endsWith("/experiences")) return spy();
+      throw new TypeError(`network disabled in tests: ${url}`);
+    }),
+  );
   return spy;
 }
 

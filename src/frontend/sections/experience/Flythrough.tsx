@@ -9,7 +9,7 @@ import {
 import type { Experience } from "../../data/experiences";
 import { ExperienceCard } from "./ExperienceCard";
 import { cardPose, focusFromProgress } from "./pose";
-import { formatRange } from "./format";
+import { formatRange } from "../../lib/format";
 
 const SCROLL_PER_CARD_SVH = 80;
 

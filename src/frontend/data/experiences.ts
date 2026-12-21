@@ -1,8 +1,15 @@
 import { apiRequest } from "./client";
-import { asArray, asNullableString, asNumber, asRecord, asString, asStringArray } from "./validate";
-
-/** "YYYY-MM", as the API sends it. */
-export type MonthString = string;
+import {
+  asArray,
+  asMonth,
+  asNullableMonth,
+  asNullableString,
+  asNumber,
+  asRecord,
+  asString,
+  asStringArray,
+  type MonthString,
+} from "./validate";
 
 export interface Experience {
   id: number;
@@ -15,14 +22,6 @@ export interface Experience {
   tech: string[];
 }
 
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-function asMonth(value: unknown, what: string): MonthString {
-  const month = asString(value, what);
-  if (!MONTH.test(month)) throw new TypeError(`${what} must be YYYY-MM`);
-  return month;
-}
-
 export function parseExperience(value: unknown): Experience {
   const r = asRecord(value, "experience");
   return {
@@ -31,7 +30,7 @@ export function parseExperience(value: unknown): Experience {
     role: asString(r.role, "role"),
     location: asNullableString(r.location, "location"),
     start: asMonth(r.start, "start"),
-    end: r.end === null ? null : asMonth(r.end, "end"),
+    end: asNullableMonth(r.end, "end"),
     bullets: asStringArray(r.bullets, "bullets"),
     tech: asStringArray(r.tech, "tech"),
   };
