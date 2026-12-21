@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderApp } from "../../renderApp";
 import { CONTACT_LIMITS } from "../../../../src/frontend/data/contact";
+import { PROGRESS_MIN_MS } from "../../../../src/frontend/effects/ProgressButton";
+import { REDUCED_MOTION } from "../../../../src/frontend/effects/useMediaQuery";
+import { setMediaQueries } from "../../media";
+import { DONE_HOLD_MS } from "../../../../src/frontend/sections/contact/Contact";
 
 type Handler = (init: RequestInit) => Promise<Response>;
 
@@ -22,7 +26,24 @@ function stubContact(handler: Handler) {
   return calls;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+/**
+ * Submit with only setTimeout faked (the minimum-progress wait and the done hold), so
+ * tests can skip the 2.5 s fill. Typing happens before, with real timers, because
+ * userEvent and Testing Library's waits run on setTimeout themselves.
+ */
+async function submitWithFakeTimeouts() {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await act(async () => {
+    within(form()).getByRole("button", { name: /send message/i }).click();
+  });
+}
+
+const advance = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 
 const form = () => screen.getByRole("form", { name: "Contact form" });
 const region = () => screen.getByRole("region", { name: "Contact" });
@@ -56,7 +77,7 @@ describe("contact form", () => {
     expect(within(form()).queryByRole("textbox", { name: /website/i })).toBeNull();
   });
 
-  it("sends exactly the form fields, shows progress, then a focused confirmation", async () => {
+  it("sends exactly the form fields, shows the liquid progress bar, then a focused confirmation", async () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     const calls = stubContact(async () => {
@@ -65,15 +86,17 @@ describe("contact form", () => {
     });
     renderApp("/");
     await fillValid();
-    await submit();
+    await submitWithFakeTimeouts();
 
-    const button = within(form()).getByRole("button", { name: /sending/i });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(within(button).getByTestId("progress-bar")).toBeTruthy();
+    const bar = within(form()).getByRole("progressbar", { name: "Sending message" });
+    expect(within(bar).getByTestId("liquid")).toBeTruthy();
+    expect((within(form()).getByRole("button", { name: "Sending message" }) as HTMLButtonElement).disabled).toBe(true);
 
     release();
-    const confirmation = await within(region()).findByRole("status", {}, { timeout: 2000 });
+    await advance(PROGRESS_MIN_MS + DONE_HOLD_MS);
+    const confirmation = within(region()).getByRole("status");
     expect(confirmation.textContent).toMatch(/on its way/);
+    vi.useRealTimers(); // focus moves on the next animation frame
     await waitFor(() => expect(document.activeElement).toBe(confirmation));
 
     expect(calls).toHaveLength(1);
@@ -85,12 +108,28 @@ describe("contact form", () => {
     });
   });
 
+  it("keeps filling for the full duration even when the server answers instantly", async () => {
+    stubContact(async () => Response.json({ status: "received" }, { status: 201 }));
+    renderApp("/");
+    await fillValid();
+    await submitWithFakeTimeouts();
+
+    await advance(PROGRESS_MIN_MS - 100);
+    expect(within(form()).getByRole("progressbar")).toBeTruthy();
+    expect(within(region()).queryByRole("status")).toBeNull();
+
+    await advance(100 + DONE_HOLD_MS);
+    expect(within(region()).getByRole("status")).toBeTruthy();
+  });
+
   it("lets you send another message after success, starting from an empty form", async () => {
     stubContact(async () => Response.json({ status: "received" }, { status: 201 }));
     renderApp("/");
     await fillValid();
-    await submit();
-    await userEvent.click(await within(region()).findByRole("button", { name: /send another/i }, { timeout: 2000 }));
+    await submitWithFakeTimeouts();
+    await advance(PROGRESS_MIN_MS + DONE_HOLD_MS);
+    vi.useRealTimers();
+    await userEvent.click(within(region()).getByRole("button", { name: /send another/i }));
     expect((within(form()).getByLabelText("Name") as HTMLInputElement).value).toBe("");
   });
 
@@ -99,7 +138,7 @@ describe("contact form", () => {
     renderApp("/");
     await fillValid();
     await submit();
-    await userEvent.click(within(form()).getByRole("button", { name: /sending/i }));
+    await userEvent.click(within(form()).getByRole("button", { name: "Sending message" }));
     expect(calls).toHaveLength(1);
   });
 
@@ -140,6 +179,37 @@ describe("contact form", () => {
     await submit();
     expect((await within(form()).findByRole("alert")).textContent).toMatch(text);
     expect((within(form()).getByRole("button", { name: /send message/i }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("turns back into the button right away on error, without waiting for the fill", async () => {
+    stubContact(async () => new Response("", { status: 500 }));
+    renderApp("/");
+    await fillValid();
+    await submitWithFakeTimeouts(); // no time is advanced: the error must not wait for the fill
+    await act(async () => {});
+    expect(within(form()).getByRole("alert")).toBeTruthy();
+    expect(within(form()).queryByRole("progressbar")).toBeNull();
+  });
+
+  it("skips the morph and the wait under reduced motion", async () => {
+    setMediaQueries([REDUCED_MOTION]);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    stubContact(async () => {
+      await gate;
+      return Response.json({ status: "received" }, { status: 201 });
+    });
+    renderApp("/");
+    await fillValid();
+    await submit();
+
+    // In flight: a plain disabled button with text, no bar.
+    expect(within(form()).queryByRole("progressbar")).toBeNull();
+    expect((within(form()).getByRole("button", { name: /sending/i }) as HTMLButtonElement).disabled).toBe(true);
+
+    release();
+    // No minimum wait: the confirmation follows the response directly.
+    expect(await within(region()).findByRole("status", {}, { timeout: 200 })).toBeTruthy();
   });
 
   it("explains a network failure", async () => {

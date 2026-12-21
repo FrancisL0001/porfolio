@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Send } from "lucide-react";
 import { ApiError } from "../../data/client";
 import { CONTACT_LIMITS, fieldErrors, sendContact, type ContactField } from "../../data/contact";
-import { ProgressButton, type ProgressState } from "../../effects/ProgressButton";
+import { PROGRESS_MIN_MS, ProgressButton, type ProgressState } from "../../effects/ProgressButton";
 import { usePrefersReducedMotion } from "../../effects/useMediaQuery";
 import { profile } from "../../content/profile";
 
@@ -12,6 +12,8 @@ export const DONE_HOLD_MS = 600;
 type Status = "idle" | "submitting" | "done" | "sent";
 
 const EMPTY = { name: "", email: "", message: "", website: "" };
+
+const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -43,8 +45,11 @@ export function Contact() {
     setStatus("submitting");
     setFormError(null);
     setErrors({});
+    // The progress bar always runs its full fill, even if the server answers instantly.
+    const minimumProgress = sleep(reducedMotion ? 0 : PROGRESS_MIN_MS);
     try {
       await sendContact(values);
+      await minimumProgress;
       setStatus("done");
       window.setTimeout(
         () => {
@@ -180,7 +185,7 @@ export function Contact() {
             </p>
           )}
 
-          <ProgressButton state={buttonState} loadingLabel="sending…" doneLabel="Sent">
+          <ProgressButton state={buttonState} loadingLabel="Sending message">
             Send message
             <Send aria-hidden size={16} />
           </ProgressButton>

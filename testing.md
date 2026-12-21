@@ -69,7 +69,9 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Tab keyboard logic (pure): next/previous wrap, Home/End, unrelated keys ignored.
 - Contact:
   - Fields have labels, `required`, and max lengths matching the API.
-  - Submitting sends exactly name/email/message/website; the button is disabled and shows progress while sending.
+  - Submitting sends exactly name/email/message/website; the button morphs into a disabled progress bar (announced as "Sending message").
+  - The liquid fill always runs its full duration, even when the server answers instantly; errors skip the wait and restore the button at once.
+  - Reduced motion: no morph and no minimum wait; a plain disabled "Sending…" button instead.
   - Success replaces the form with a confirmation; the form can be reset to send another.
   - 422 maps server errors onto the matching fields; 429 says to try later; network errors say it couldn't send. Typed input survives every error.
   - The honeypot field is hidden from people and assistive tech and is not in the tab order.
