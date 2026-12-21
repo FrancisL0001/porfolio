@@ -1,4 +1,4 @@
-import type { Experience } from "../../api/experiences";
+import type { Experience } from "../../data/experiences";
 import { ExperienceCard } from "./ExperienceCard";
 
 /** Flat, motion-free layout: used with reduced motion. */

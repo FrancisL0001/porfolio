@@ -28,7 +28,7 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Theme: defaults to dark, toggle switches it, choice persists (localStorage), no flash of wrong theme.
 - Unknown routes show a not-found view (not a crash).
 
-### API client
+### Data layer (`src/frontend/data/`)
 - Parses valid responses into typed objects.
 - Network error / non-2xx / malformed JSON → typed error, never an unhandled rejection.
 
@@ -50,7 +50,7 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Loading shows skeletons; error shows a message and a working retry; empty list shows an empty state.
   - Reduced motion renders a flat timeline with every entry visible.
   - All entries live in one ordered list in DOM order, whatever the visual depth.
-- API data parsing (`api/experiences.ts`): rejects missing fields, wrong types, and malformed month strings.
+- API data parsing (`data/experiences.ts`): rejects missing fields, wrong types, and malformed month strings.
 - Projects (cylinder carousel): keyboard arrows rotate; each card reachable via Tab; works with 0, 1, and many projects.
 - Skills: _TBD_
 - Contact: required fields, length limits, success/error states, button disabled while submitting.
@@ -101,4 +101,4 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 
 | Date | Bug | Test |
 |------|-----|------|
-| _none yet_ | | |
+| 2026-12-21 | Dev server: frontend modules in `src/frontend/api/` were served at `/api/*.ts`, which the Vite proxy forwarded to FastAPI (404), so the app failed to load in dev once a section imported them. Production builds and tests were unaffected. Fixed by renaming the folder to `src/frontend/data/`. | `tests/frontend/app/devServer.test.ts`: no served file may have a URL under the proxied `/api` prefix. |

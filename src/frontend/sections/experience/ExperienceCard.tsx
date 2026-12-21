@@ -1,4 +1,4 @@
-import type { Experience } from "../../api/experiences";
+import type { Experience } from "../../data/experiences";
 import { formatRange } from "./format";
 
 export function ExperienceCard({ experience }: { experience: Experience }) {

@@ -1,4 +1,4 @@
-import type { MonthString } from "../../api/experiences";
+import type { MonthString } from "../../data/experiences";
 
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 

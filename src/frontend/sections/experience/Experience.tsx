@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
-import { fetchExperiences } from "../../api/experiences";
-import { useApiResource } from "../../api/useApiResource";
+import { fetchExperiences } from "../../data/experiences";
+import { useApiResource } from "../../data/useApiResource";
 import { usePrefersReducedMotion } from "../../effects/useMediaQuery";
 import { ExperienceCardSkeleton } from "./ExperienceCard";
 import { Flythrough } from "./Flythrough";

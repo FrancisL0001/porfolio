@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest } from "../../../src/frontend/api/client";
+import { ApiError, apiRequest } from "../../../src/frontend/data/client";
 
 const parseName = (data: unknown): { name: string } => {
   if (typeof data === "object" && data !== null && typeof (data as { name?: unknown }).name === "string") {

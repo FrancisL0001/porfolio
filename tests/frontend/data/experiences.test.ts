@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExperiences } from "../../../src/frontend/api/experiences";
+import { parseExperiences } from "../../../src/frontend/data/experiences";
 
 const valid = {
   id: 1,
