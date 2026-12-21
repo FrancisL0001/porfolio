@@ -112,6 +112,15 @@ SAMPLE_PROJECTS: list[dict[str, Any]] = [
         position=3,
     ),
     dict(
+        title="Sample Project",
+        summary="Placeholder project for local development. Exercises a long title and many tech tags.",
+        bullets=["Placeholder entry.", "Second bullet."],
+        tech=["TypeScript", "Canvas", "WebAudio", "Vite", "Vitest"],
+        start_date=date(2025, 11, 30),
+        end_date=date(2026, 1, 1),
+        position=4,
+    ),
+    dict(
         title="Hidden Draft Project",
         summary="Must never appear on the public site.",
         bullets=[],
