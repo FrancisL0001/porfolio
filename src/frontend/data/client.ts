@@ -8,11 +8,14 @@ const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api";
 export class ApiError extends Error {
   /** HTTP status, or null when the request never got a response. */
   readonly status: number | null;
+  /** Parsed JSON error body, when the server sent one (e.g. FastAPI's 422 `detail`). */
+  readonly body: unknown;
 
-  constructor(status: number | null, message: string) {
+  constructor(status: number | null, message: string, body: unknown = undefined) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -44,7 +47,8 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, `Request failed with status ${response.status}`);
+    const body: unknown = await response.json().catch(() => undefined);
+    throw new ApiError(response.status, `Request failed with status ${response.status}`, body);
   }
   if (response.status === 204) return parse(undefined);
 
