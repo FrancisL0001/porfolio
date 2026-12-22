@@ -33,6 +33,12 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Hide on scroll: hidden after scrolling down past the top zone, shown again on scrolling up; small jitters are ignored; always shown near the top, while the mobile menu is open, when focus moves into it, and never hidden with reduced motion.
 - Mobile menu: a labelled button with `aria-expanded`/`aria-controls`; the panel lists every section; closes on Escape (focus back to the button), outside click, link choice, and focus leaving the navbar.
 - Theme toggle keeps its accessible name ("Switch to … theme") and works with reduced motion (no animation).
+- Theme switch reveal:
+  - With View Transitions: the theme and React's re-render are both applied inside the update (before the snapshot); the new theme's snapshot is clipped by water-shaped keyframes starting at the toggle's centre; the temporary `theme-switching` class is removed afterwards.
+  - Without View Transitions, or with reduced motion: switches instantly, no animation.
+  - The icon morphs sun ↔ moon in step with the theme.
+  - _Manual check in real browsers (Chrome, Safari, Firefox): smoothness of the wobbly edge; jsdom cannot render it._
+- Water shape (pure): every keyframe has the same path structure (required for interpolation); starts as a point at the origin; the final frame's outline, curves included, lies beyond the farthest viewport corner for any origin and seed; mean radius never shrinks; irregular rather than circular; deterministic per seed.
 - Scroll math (pure): active-section pick for any scroll position and section layout; visibility state machine (top zone, threshold, direction reversal).
 
 ### Footer

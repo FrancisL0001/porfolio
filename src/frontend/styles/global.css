@@ -73,3 +73,15 @@ body {
     animation: none;
   }
 }
+
+/* Theme switch: the new theme's snapshot is revealed by a script-driven clip-path (theme/reveal.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
