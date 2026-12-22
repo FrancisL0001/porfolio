@@ -18,7 +18,7 @@ function loginError(error: unknown): string {
   }
 }
 
-export function LoginForm({ onSignedIn }: { onSignedIn: () => void }) {
+export function LoginForm({ onSignedIn, notice = null }: { onSignedIn: () => void; notice?: string | null }) {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +48,11 @@ export function LoginForm({ onSignedIn }: { onSignedIn: () => void }) {
         className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8"
       >
         <h1 className="font-display text-2xl font-semibold">Admin</h1>
+        {notice && !error && (
+          <p role="status" className="mt-3 text-sm text-muted">
+            {notice}
+          </p>
+        )}
         <label htmlFor="lfs-password" className="mt-6 block font-mono text-xs text-muted">
           Password
         </label>

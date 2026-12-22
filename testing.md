@@ -85,8 +85,20 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - 429 → try-later message; 503 → login not configured; network error → couldn't reach server.
   - Success → dashboard.
 - Sign out ends the session on the server and returns to the login form (even if the request fails, the UI does not stay "signed in").
-- CRUD for projects and experiences; messages list and delete.
-- Destructive actions require hold-to-confirm.
+- Dashboard: ARIA tabs (Messages, Projects, Experiences) with arrow-key navigation; the Messages tab announces the unread count.
+- Any admin request answering 401 returns to the login form with a "session expired" notice.
+- Messages: newest first; unread ones are marked; opening an unread message marks it read on the server; "Mark unread" reverts it; reply is a `mailto:` link; delete needs hold-to-confirm and removes it.
+- Projects and experiences (one field spec drives parsing, form and request body):
+  - List shows drafts with a "Draft" badge; load failure shows an error with a working retry.
+  - "New" opens an empty editor dialog; saving POSTs exactly the form's fields (bullets one per line, tech comma-separated, blank optional fields as `null`) and the list refreshes.
+  - "Edit" opens the editor pre-filled; saving PUTs to that record.
+  - Server 422 errors appear next to the matching field (or above the form for cross-field errors); nothing is lost from the form.
+  - Escape / Cancel closes the editor without saving.
+  - Delete needs hold-to-confirm.
+- Project order: drag the handle (manual check: jsdom cannot drag), or arrow keys on the handle; the new order is saved with one request; a failed save restores the previous order and says so.
+- Field spec (pure): item → form values → body round-trips; blank optional text → `null`; lines/tags split, trimmed, empties dropped; malformed API items are rejected.
+- Order helper (pure): moving past either end is a no-op; moves return a new array.
+- Hold-to-confirm: a click or a short press does nothing; holding the full duration (pointer, or Enter/Space) confirms exactly once; releasing early cancels; key auto-repeat does not restart the timer.
 
 ## Backend
 

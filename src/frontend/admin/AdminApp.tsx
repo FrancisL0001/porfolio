@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../data/client";
 import { Dashboard } from "./Dashboard";
+import { ExpireContext } from "./failure";
 import { LoginForm } from "./LoginForm";
 import { checkSession, signOut } from "./session";
 
@@ -10,6 +11,7 @@ type Status = "checking" | "signed-out" | "signed-in" | "unreachable";
 export function AdminApp() {
   const [status, setStatus] = useState<Status>("checking");
   const [attempt, setAttempt] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -23,9 +25,15 @@ export function AdminApp() {
     return () => controller.abort();
   }, [attempt]);
 
+  const expire = useCallback(() => {
+    setNotice("Your session expired. Sign in again.");
+    setStatus("signed-out");
+  }, []);
+
   async function handleSignOut() {
     // The UI never stays "signed in" on a failed request; the cookie expires on its own regardless.
     await signOut().catch(() => undefined);
+    setNotice(null);
     setStatus("signed-out");
   }
 
@@ -55,8 +63,20 @@ export function AdminApp() {
           </div>
         </main>
       )}
-      {status === "signed-out" && <LoginForm onSignedIn={() => setStatus("signed-in")} />}
-      {status === "signed-in" && <Dashboard onSignOut={handleSignOut} />}
+      {status === "signed-out" && (
+        <LoginForm
+          notice={notice}
+          onSignedIn={() => {
+            setNotice(null);
+            setStatus("signed-in");
+          }}
+        />
+      )}
+      {status === "signed-in" && (
+        <ExpireContext value={expire}>
+          <Dashboard onSignOut={handleSignOut} />
+        </ExpireContext>
+      )}
     </>
   );
 }
