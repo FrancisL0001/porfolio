@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { motion } from "motion/react";
 import { Link } from "react-router";
@@ -15,7 +15,8 @@ export function Navbar() {
   const reducedMotion = usePrefersReducedMotion();
   const { active, visible } = useNavScroll(SECTION_IDS);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [focusInside, setFocusInside] = useState(false);
+  const [focusInside, setFocusInside] = useState(false); // keyboard focus is in the navbar
+  const pressing = useRef(false);
   // Never hide something the user is using, and never move it at all with reduced motion.
   const shown = visible || menuOpen || focusInside || reducedMotion;
 
@@ -24,7 +25,13 @@ export function Navbar() {
       data-hidden={shown ? undefined : true}
       animate={{ y: shown ? 0 : "-160%" }}
       transition={reducedMotion ? { duration: 0 } : SPRING}
-      onFocus={() => setFocusInside(true)}
+      // Keyboard focus only: a mouse/touch press also focuses buttons and links in most browsers,
+      // and that focus would otherwise pin the bar open until the user clicked elsewhere.
+      // The press always arrives before the focus it causes.
+      onPointerDown={() => (pressing.current = true)}
+      onPointerUp={() => (pressing.current = false)}
+      onPointerCancel={() => (pressing.current = false)}
+      onFocus={() => setFocusInside(!pressing.current)}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
         setFocusInside(false);

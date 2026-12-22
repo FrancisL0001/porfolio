@@ -30,7 +30,7 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 
 ### Navbar
 - Active section: the link of the section under the reading line gets `aria-current="location"` and the gliding pill; none in the hero; the last section is active once scrolled to the bottom.
-- Hide on scroll: hidden after scrolling down past the top zone, shown again on scrolling up; small jitters are ignored; always shown near the top, while the mobile menu is open, when focus moves into it, and never hidden with reduced motion.
+- Hide on scroll: hidden after scrolling down past the top zone, shown again on scrolling up; small jitters are ignored; always shown near the top, while the mobile menu is open, when keyboard focus moves into it (mouse-click focus does not count), and never hidden with reduced motion.
 - Mobile menu: a labelled button with `aria-expanded`/`aria-controls`; the panel lists every section; closes on Escape (focus back to the button), outside click, link choice, and focus leaving the navbar.
 - Theme toggle keeps its accessible name ("Switch to … theme") and works with reduced motion (no animation).
 - Theme switch reveal:
@@ -189,3 +189,4 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 | Date | Bug | Test |
 |------|-----|------|
 | 2026-12-21 | Dev server: frontend modules in `src/frontend/api/` were served at `/api/*.ts`, which the Vite proxy forwarded to FastAPI (404), so the app failed to load in dev once a section imported them. Production builds and tests were unaffected. Fixed by renaming the folder to `src/frontend/data/`. | `tests/frontend/app/devServer.test.ts`: no served file may have a URL under the proxied `/api` prefix. |
+| 2026-12-22 | Navbar stayed pinned (never hid on scroll) after clicking the theme toggle or a navbar link with the mouse, until the page was reloaded or something else was clicked. Mouse clicks focus buttons/links in Chrome and Firefox, and the "keep shown while focus is inside" rule counted that focus. Fixed by counting keyboard focus only: focus that follows a pointer press inside the navbar is ignored. | `tests/frontend/components/navbar.test.tsx`: "still hides after … is clicked with the mouse" (theme toggle and section link). |

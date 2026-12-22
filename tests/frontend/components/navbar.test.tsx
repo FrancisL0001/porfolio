@@ -67,8 +67,23 @@ describe("hide on scroll", () => {
     renderApp("/");
     await scrollTo(100);
     await scrollTo(600);
-    act(() => within(mainNav()).getByRole("link", { name: "About" }).focus());
+    await userEvent.tab(); // skip link
+    await userEvent.tab(); // first navbar link
+    expect(header().contains(document.activeElement)).toBe(true);
     expect(header().dataset.hidden).toBeUndefined();
+  });
+
+  // Regression: a mouse click focuses the button in Chrome/Firefox; that focus used to pin the navbar.
+  it.each([
+    ["the theme toggle", () => screen.getByRole("button", { name: /switch to light theme/i })],
+    ["a section link", () => within(mainNav()).getByRole("link", { name: "About" })],
+  ])("still hides after %s is clicked with the mouse", async (_, target) => {
+    renderApp("/");
+    await userEvent.click(target());
+    expect(header().contains(document.activeElement)).toBe(true);
+    await scrollTo(100);
+    await scrollTo(600);
+    expect(header().dataset.hidden).toBe("true");
   });
 
   it("never hides with reduced motion", async () => {
