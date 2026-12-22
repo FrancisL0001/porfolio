@@ -144,9 +144,17 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 ### Rate limiter (pure, fake clock)
 - Allows up to `limit` hits per key per window; reports seconds until the next allowed hit; forgets expired hits; keys are independent.
 
-### Admin API
-- Create / update / delete for projects and experiences, list / delete for messages.
-- Every route returns 401 without a valid session.
+### Admin API (`/api/lfs/*`)
+- Every route returns 401 without a valid session (checked for every method and path).
+- Experiences and projects:
+  - `GET` lists drafts too, in the public display order, with `published`, timestamps (and `position` for projects).
+  - `POST` → 201 with the stored record; `PUT /{id}` replaces it entirely; `DELETE /{id}` → 204. Unknown id → 404 (and nothing changes); non-numeric or out-of-range id → 422 (never a 500).
+  - Validation (422, nothing stored): unknown fields, missing required fields, blank/whitespace-only or oversized text, NUL characters, too many bullets/tech items, months not `YYYY-MM` (e.g. `2024-13`, `2024-01-15`, `202401`), end before start, links that are not absolute `http(s)` (`javascript:`, `ftp:`, relative), image paths that are protocol-relative (`//evil.example`), an image without alt text.
+  - Text is trimmed; empty optional text becomes `null`.
+  - Unpublishing removes the item from the public endpoint; publishing adds it.
+  - Markup and SQL-looking text are stored and returned verbatim.
+- Project order: `PUT /projects/order` with every project id exactly once sets the order (public endpoint follows it); missing, duplicate or unknown ids → 422 and the order is unchanged. New projects go last.
+- Messages: `GET` newest first with all fields; `PATCH /{id}` with `{"read": bool}` only; `DELETE /{id}` → 204; unknown id → 404.
 
 ## Regression log
 

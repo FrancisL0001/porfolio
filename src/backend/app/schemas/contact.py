@@ -3,6 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
+from app.schemas.common import no_nul
+
 NAME_MAX = 100
 EMAIL_MAX = 254
 MESSAGE_MIN = 10
@@ -12,20 +14,13 @@ MESSAGE_MAX = 5000
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def _no_nul(value: str) -> str:
-    # Postgres text cannot store NUL; reject it here instead of failing with a 500 on insert.
-    if "\x00" in value:
-        raise ValueError("must not contain NUL characters")
-    return value
-
-
 def _email(value: str) -> str:
     if not _EMAIL.match(value):
         raise ValueError("must be a valid email address")
     return value
 
 
-Text = Annotated[str, AfterValidator(_no_nul)]
+Text = Annotated[str, AfterValidator(no_nul)]
 
 
 class ContactIn(BaseModel):

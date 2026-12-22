@@ -4,11 +4,13 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from app.api.lfs import session
-from app.api.lfs.deps import COOKIE_PATH, guard_writes
+from app.api.lfs import experiences, messages, projects, session
+from app.api.lfs.deps import COOKIE_PATH, guard_writes, require_admin
 
 router = APIRouter(prefix="/lfs", tags=["admin"], dependencies=[Depends(guard_writes)])
-router.include_router(session.router)
+router.include_router(session.router)  # login must stay reachable without a session
+for content in (experiences, projects, messages):
+    router.include_router(content.router, dependencies=[Depends(require_admin)])
 
 
 async def admin_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

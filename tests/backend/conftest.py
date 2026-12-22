@@ -50,3 +50,10 @@ def client(settings: Settings, db_session: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db_session
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def admin(client: TestClient, admin_password: str) -> TestClient:
+    """The test client, signed in to the admin API."""
+    assert client.post("/api/lfs/session", json={"password": admin_password}).status_code == 204
+    return client

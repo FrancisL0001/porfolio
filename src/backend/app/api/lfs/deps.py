@@ -1,8 +1,8 @@
 """Guards shared by every /api/lfs route."""
 
-from typing import Annotated
+from typing import Annotated, NoReturn
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Path, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.client_ip import client_ip
@@ -15,6 +15,13 @@ from app.services.auth import resolve_session
 SESSION_COOKIE = "lfs_session"
 COOKIE_PATH = "/api/lfs"  # the browser sends the cookie to admin routes only
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+# Primary keys are 32-bit integers: larger ids would make Postgres raise (a 500) instead of a 404.
+RecordId = Annotated[int, Path(ge=1, le=2**31 - 1)]
+
+
+def not_found(kind: str) -> NoReturn:
+    raise HTTPException(status.HTTP_404_NOT_FOUND, f"{kind} not found.")
 
 
 def settings_of(request: Request) -> Settings:
