@@ -28,6 +28,16 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Theme: defaults to dark, toggle switches it, choice persists (localStorage), no flash of wrong theme.
 - Unknown routes show a not-found view (not a crash).
 
+### Navbar
+- Active section: the link of the section under the reading line gets `aria-current="location"` and the gliding pill; none in the hero; the last section is active once scrolled to the bottom.
+- Hide on scroll: hidden after scrolling down past the top zone, shown again on scrolling up; small jitters are ignored; always shown near the top, while the mobile menu is open, when focus moves into it, and never hidden with reduced motion.
+- Mobile menu: a labelled button with `aria-expanded`/`aria-controls`; the panel lists every section; closes on Escape (focus back to the button), outside click, link choice, and focus leaving the navbar.
+- Theme toggle keeps its accessible name ("Switch to … theme") and works with reduced motion (no animation).
+- Scroll math (pure): active-section pick for any scroll position and section layout; visibility state machine (top zone, threshold, direction reversal).
+
+### Footer
+- Renders on every public route (not on `/lfs`); © current year and name; GitHub/LinkedIn open in a new tab and say so; resume link has `download`; "Back to top" targets the top of the page.
+
 ### Data layer (`src/frontend/data/`)
 - Parses valid responses into typed objects.
 - Network error / non-2xx / malformed JSON → typed error, never an unhandled rejection.

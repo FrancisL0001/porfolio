@@ -20,9 +20,9 @@ describe("public layout", () => {
     }
   });
 
-  it("offers the resume as a download", () => {
+  it("offers the resume as a download from the navbar", () => {
     renderApp("/");
-    const link = screen.getByRole("link", { name: /resume/i });
+    const link = within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: /resume/i });
     expect(link.getAttribute("href")).toBe("/resume.pdf");
     expect(link.hasAttribute("download")).toBe(true);
   });
