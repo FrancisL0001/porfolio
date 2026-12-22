@@ -37,3 +37,4 @@ public/         static files served as-is (resume.pdf)
 
 - [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md): goals, features, design decisions
 - [testing.md](testing.md): test plan and regression log
+- [DEPLOY.md](DEPLOY.md): production setup (Vercel + Railway) and operations

@@ -33,6 +33,16 @@ class Settings(BaseSettings):
     # (or from CORS_ORIGINS). Required in production: without it admin writes are refused.
     site_origin: str | None = None
 
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_driver(cls, value: str) -> str:
+        # Railway (and most hosts) hand out postgres:// or postgresql:// URLs, which SQLAlchemy
+        # would map to psycopg2. We ship psycopg 3, so name its driver explicitly.
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value.removeprefix(prefix)
+        return value
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

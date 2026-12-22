@@ -184,6 +184,18 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Project order: `PUT /projects/order` with every project id exactly once sets the order (public endpoint follows it); missing, duplicate or unknown ids → 422 and the order is unchanged. New projects go last.
 - Messages: `GET` newest first with all fields; `PATCH /{id}` with `{"read": bool}` only; `DELETE /{id}` → 204; unknown id → 404.
 
+## Deployment
+
+Production layout: site on `example.com` (Vercel), API on `api.example.com` (Railway), called directly with CORS. Both share a site, so the SameSite=Strict admin cookie is sent; Railway's edge overwrites `X-Real-IP`, so per-IP limits see real visitors.
+
+- `DATABASE_URL` in Railway's `postgres://` / `postgresql://` form is accepted (normalized to the psycopg driver); other URLs are untouched.
+- Production-like settings (HTTPS, `SITE_ORIGIN`, `CORS_ORIGINS`, `CLIENT_IP_HEADER=x-real-ip`):
+  - CORS preflight from the site origin allows credentials and the admin methods; other origins get no CORS headers.
+  - Full admin flow from the site origin: login → Secure cookie → session check → admin list → logout.
+  - Per-IP rate limits key on `X-Real-IP`: different visitors are limited independently.
+- `vercel.json`: unknown paths (e.g. `/lfs`, typos) fall back to `index.html`; hashed assets are cached immutably; security headers on every response; `/lfs` gets `X-Robots-Tag: noindex`; no rewrite proxies `/api` (the API is called directly).
+- _Manual after first deploy: log in to `/lfs` on the real domain; check the API sees distinct visitor IPs (two networks); confirm the migration ran in Railway's pre-deploy logs._
+
 ## Regression log
 
 | Date | Bug | Test |

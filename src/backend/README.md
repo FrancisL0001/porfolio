@@ -67,8 +67,8 @@ src/backend/.venv/bin/pytest
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `ENVIRONMENT` | `development` | `development`, `test` or `production`. Production disables API docs. |
-| `DATABASE_URL` | local Docker Postgres | SQLAlchemy URL, e.g. `postgresql+psycopg://user:pass@host:5432/db` |
-| `CORS_ORIGINS` | _(empty)_ | Comma-separated origins. Leave empty when the frontend proxies `/api` (dev and prod). |
+| `DATABASE_URL` | local Docker Postgres | Postgres URL. `postgres://` and `postgresql://` (as Railway provides them) are switched to the installed psycopg 3 driver automatically. |
+| `CORS_ORIGINS` | _(empty)_ | Comma-separated origins allowed to call the API from a browser. Empty in dev (Vite proxies `/api`); in production, the site's origin(s): see [DEPLOY.md](../../DEPLOY.md). |
 | `CONTACT_RATE_LIMIT` | `5` | Contact submissions allowed per client per window. |
 | `CONTACT_RATE_WINDOW_SECONDS` | `3600` | Rate-limit window. The limiter is in-memory: per instance, reset on restart. |
 | `CLIENT_IP_HEADER` | _(unset)_ | Header with the real client IP behind a trusted proxy (e.g. `x-real-ip`). Only set it if the proxy overwrites that header; otherwise clients can spoof it. |
@@ -110,6 +110,6 @@ migrations/     # Alembic migrations
 | PATCH · DELETE | `/api/lfs/messages/{id}` | Admin: `{"read": bool}` · delete (`204`). |
 | POST | `/api/contact` | Store a contact message. `201` on success, `422` on invalid input, `429` (+ `Retry-After`) when rate limited. A filled `website` honeypot returns `201` but stores nothing. |
 
-Admin routes (`/api/lfs/*`) use an httpOnly `lfs_session` cookie (SameSite=Strict, path `/api/lfs`), so the frontend must reach the API on the same site (the Vite proxy in dev, a Vercel rewrite in production). Unsafe methods require a trusted `Origin` and JSON bodies. Admin bodies are validated strictly: unknown fields rejected, text trimmed (blank optional text becomes `null`), months as `YYYY-MM`, links absolute `http(s)`, images a `/path` or `http(s)` URL with alt text. Responses carry `X-Robots-Tag: noindex` and `Cache-Control: no-store`.
+Admin routes (`/api/lfs/*`) use an httpOnly `lfs_session` cookie (SameSite=Strict, path `/api/lfs`), so the frontend must reach the API on the same site: the Vite proxy in dev, `api.<your-domain>` in production (see [DEPLOY.md](../../DEPLOY.md)). Unsafe methods require a trusted `Origin` and JSON bodies. Admin bodies are validated strictly: unknown fields rejected, text trimmed (blank optional text becomes `null`), months as `YYYY-MM`, links absolute `http(s)`, images a `/path` or `http(s)` URL with alt text. Responses carry `X-Robots-Tag: noindex` and `Cache-Control: no-store`.
 
 Project screenshots: put files in the repo's `public/projects/` and set `image_url` to `/projects/<file>` (alt text is required by the database).
