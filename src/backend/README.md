@@ -31,6 +31,16 @@ python -m app.seed --reset                       # wipe and re-seed
 alembic revision --autogenerate -m "describe"    # after changing a model; review the file before committing
 ```
 
+## Admin password
+
+The `/lfs` admin signs in with one password, stored only as an argon2 hash:
+
+```bash
+python -m app.hash_password      # prompts twice, prints the hash
+```
+
+Put the output in `.env` as `ADMIN_PASSWORD_HASH='<hash>'` (single quotes: the hash contains `$`). In Railway, paste it as the variable's value. Without a hash, admin login returns `503`.
+
 ## Run
 
 ```bash
@@ -62,6 +72,12 @@ src/backend/.venv/bin/pytest
 | `CONTACT_RATE_LIMIT` | `5` | Contact submissions allowed per client per window. |
 | `CONTACT_RATE_WINDOW_SECONDS` | `3600` | Rate-limit window. The limiter is in-memory: per instance, reset on restart. |
 | `CLIENT_IP_HEADER` | _(unset)_ | Header with the real client IP behind a trusted proxy (e.g. `x-real-ip`). Only set it if the proxy overwrites that header; otherwise clients can spoof it. |
+| `ADMIN_PASSWORD_HASH` | _(unset)_ | argon2 hash of the admin password (see above). Unset disables admin login. |
+| `ADMIN_SESSION_IDLE_MINUTES` | `60` | Signed out after this long without admin activity. |
+| `ADMIN_SESSION_MAX_MINUTES` | `120` | Signed out this long after login, active or not. |
+| `ADMIN_LOGIN_RATE_LIMIT` / `_WINDOW_SECONDS` | `5` / `900` | Login attempts per client IP per window. |
+| `ADMIN_LOGIN_GLOBAL_LIMIT` / `_WINDOW_SECONDS` | `30` / `3600` | Login attempts from everyone combined per window. |
+| `SITE_ORIGIN` | _(unset)_ | Public site origin, e.g. `https://example.com`. Admin writes must come from it (or `CORS_ORIGINS`). **Required in production**, where admin writes are refused without it. |
 
 ## Layout
 
@@ -84,6 +100,9 @@ migrations/     # Alembic migrations
 | GET | `/api/health` | Liveness + database reachability |
 | GET | `/api/experiences` | Published experiences, oldest first. Dates are `YYYY-MM`; `end: null` means ongoing. |
 | GET | `/api/projects` | Published projects by `position`, then newest first. Dates are `YYYY-MM` or `null`. |
+| POST · GET · DELETE | `/api/lfs/session` | Admin login (`{"password"}` → `204` + cookie; `401`, `429`, `503`) · session check (`204`/`401`) · logout (`204`). |
 | POST | `/api/contact` | Store a contact message. `201` on success, `422` on invalid input, `429` (+ `Retry-After`) when rate limited. A filled `website` honeypot returns `201` but stores nothing. |
+
+Admin routes (`/api/lfs/*`) use an httpOnly `lfs_session` cookie (SameSite=Strict, path `/api/lfs`), so the frontend must reach the API on the same site (the Vite proxy in dev, a Vercel rewrite in production). Unsafe methods require a trusted `Origin` and JSON bodies. Responses carry `X-Robots-Tag: noindex` and `Cache-Control: no-store`.
 
 Project screenshots: put files in the repo's `public/projects/` and set `image_url` to `/projects/<file>` (alt text is required by the database).

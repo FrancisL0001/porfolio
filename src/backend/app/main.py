@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import contact, experiences, health, projects
+from app.api import contact, experiences, health, lfs, projects
 from app.core.config import Settings, get_settings
 from app.core.rate_limit import RateLimiter
 
@@ -28,11 +28,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.state.settings = settings
     app.state.contact_limiter = RateLimiter(settings.contact_rate_limit, settings.contact_rate_window_seconds)
+    app.state.login_limiter = RateLimiter(settings.admin_login_rate_limit, settings.admin_login_rate_window_seconds)
+    app.state.login_global_limiter = RateLimiter(
+        settings.admin_login_global_limit, settings.admin_login_global_window_seconds
+    )
+    app.middleware("http")(lfs.admin_headers)
 
     app.include_router(health.router, prefix="/api")
     app.include_router(experiences.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
     app.include_router(contact.router, prefix="/api")
+    app.include_router(lfs.router, prefix="/api")
     return app
 
 

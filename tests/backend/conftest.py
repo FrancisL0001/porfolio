@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 
 import pytest
+from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -11,10 +12,21 @@ from app.core.db import get_db
 from app.main import create_app
 from app.models import Base  # importing the package registers every model
 
+ADMIN_PASSWORD = "correct horse battery staple"
+# Cheap parameters keep tests fast; verification reads them from the hash itself.
+ADMIN_PASSWORD_HASH = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(ADMIN_PASSWORD)
+
+
+@pytest.fixture
+def admin_password() -> str:
+    return ADMIN_PASSWORD
+
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(environment="test", database_url="sqlite://", cors_origins=[])
+    return Settings(
+        environment="test", database_url="sqlite://", cors_origins=[], admin_password_hash=ADMIN_PASSWORD_HASH
+    )
 
 
 @pytest.fixture

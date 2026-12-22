@@ -50,11 +50,3 @@ describe("theme toggle", () => {
     expect(screen.getByRole("button", { name: /switch to dark theme/i })).toBeTruthy();
   });
 });
-
-describe("admin route", () => {
-  it("renders outside the public layout", () => {
-    renderApp("/lfs");
-    expect(screen.getByRole("heading", { name: "Admin" })).toBeTruthy();
-    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
-  });
-});

@@ -1,5 +1,4 @@
 import type { RouteObject } from "react-router";
-import { AdminPage } from "./AdminPage";
 import { HomePage } from "./HomePage";
 import { Layout } from "./Layout";
 import { NotFoundPage } from "./NotFoundPage";
@@ -12,6 +11,9 @@ export const routes: RouteObject[] = [
       { path: "*", element: <NotFoundPage /> },
     ],
   },
-  // Admin lives outside the public layout: no public navbar, no section links.
-  { path: "/lfs", element: <AdminPage /> },
+  // Admin lives outside the public layout and in its own chunk: public visitors never download it.
+  {
+    path: "/lfs",
+    lazy: async () => ({ Component: (await import("../admin/AdminApp")).AdminApp }),
+  },
 ];

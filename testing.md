@@ -77,8 +77,14 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - The honeypot field is hidden from people and assistive tech and is not in the tab order.
 
 ### Admin (`/lfs`)
-- Not linked anywhere in public navigation.
-- Login failure shows an error; success shows the dashboard.
+- Not linked anywhere in public navigation; renders outside the public layout; adds `noindex` while mounted.
+- Admin code is a separate lazy chunk (public visitors never download it). _Manual check: `npm run build` emits a separate admin chunk._
+- Session gate: an existing session goes straight to the dashboard; no session shows the login form; server unreachable shows an error with a working retry.
+- Login: password field is labelled, `type=password`, `autocomplete=current-password`, required.
+  - Wrong password → "wrong password" error, field cleared and refocused.
+  - 429 → try-later message; 503 → login not configured; network error → couldn't reach server.
+  - Success → dashboard.
+- Sign out ends the session on the server and returns to the login form (even if the request fails, the UI does not stay "signed in").
 - CRUD for projects and experiences; messages list and delete.
 - Destructive actions require hold-to-confirm.
 
@@ -90,12 +96,20 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 - Unknown IDs → 404; malformed IDs → 422.
 - Extra/unknown fields in requests are rejected.
 
-### Auth
-- Wrong password → 401, with a generic message (no hint which part failed).
-- Login sets an httpOnly, SameSite, Secure (in prod) session cookie.
-- Expired/invalid/forged session → 401.
-- Logout invalidates the session server-side.
-- Repeated failed logins are rate limited.
+### Auth (`/api/lfs/session`)
+- Password checked against an argon2 hash from the env; the plain password is never stored.
+  - Missing/blank/oversized/unknown-field bodies → 422; wrong password → 401 with a generic message.
+  - A malformed hash in the env behaves like a wrong password (never a 500); no hash configured → 503.
+  - A hash containing `$` survives being read from a `.env` file.
+- Login sets cookie `lfs_session`: httpOnly, SameSite=Strict, Path=/api/lfs, Secure only in production, Max-Age = absolute lifetime.
+- Only a SHA-256 of the token is stored; the raw token never appears in the database.
+- `GET` with a valid session → 204; without, or with a forged token → 401.
+- Expiry: idle longer than the idle timeout → 401 and the row is deleted; older than the absolute lifetime → 401 even if active; activity slides the idle window.
+- Expired rows are purged on login.
+- Logout (`DELETE`) deletes the session row and clears the cookie; the old token is then rejected. Works (204) even without a session.
+- Login rate limit: per client IP (all attempts count, checked before hashing so it also bounds CPU) and a global cap; over either → 429 with `Retry-After`.
+- Cross-site protection on unsafe methods: `Origin` must be a trusted origin when origins are configured (missing Origin rejected); production with no trusted origin configured fails closed. Bodies must be `application/json` (else 415).
+- Every `/api/lfs` response carries `X-Robots-Tag: noindex` and `Cache-Control: no-store`.
 
 ### Public API
 - `GET` projects / experiences return only published items, in the defined order.

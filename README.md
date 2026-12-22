@@ -13,6 +13,8 @@ npm run dev                  # http://localhost:5173
 
 The backend has its own setup: see [src/backend/README.md](src/backend/README.md). The frontend runs without it; API-backed sections show their empty/error state.
 
+The admin panel lives at `/lfs` (not linked anywhere). It needs the backend and an admin password hash: see [Admin password](src/backend/README.md#admin-password).
+
 ## Scripts
 
 | Command | What it does |
