@@ -4,6 +4,7 @@ import { ApiError } from "../../data/client";
 import { CONTACT_LIMITS, fieldErrors, sendContact, type ContactField } from "../../data/contact";
 import { PROGRESS_MIN_MS, ProgressButton, type ProgressState } from "../../effects/ProgressButton";
 import { usePrefersReducedMotion } from "../../effects/useMediaQuery";
+import { Magnetic } from "../../effects/Magnetic";
 import { profile } from "../../content/profile";
 
 /** How long the completed progress bar shows before the confirmation replaces the form. */
@@ -124,13 +125,15 @@ export function Contact() {
           <p className="font-mono text-sm text-accent">$ message --send ✓</p>
           <p className="mt-3 font-display text-2xl font-semibold">Thanks, your message is on its way.</p>
           <p className="mt-2 text-muted">I'll reply to the email you gave.</p>
-          <button
-            type="button"
-            onClick={() => setStatus("idle")}
-            className="mt-6 min-h-11 cursor-pointer rounded-full border border-line px-5 text-sm transition-colors duration-200 hover:border-fg"
-          >
-            Send another
-          </button>
+          <Magnetic>
+            <button
+              type="button"
+              onClick={() => setStatus("idle")}
+              className="mt-6 min-h-11 cursor-pointer rounded-full border border-line px-5 text-sm transition-colors duration-200 hover:border-fg"
+            >
+              Send another
+            </button>
+          </Magnetic>
         </div>
       ) : (
         <form onSubmit={onSubmit} aria-label="Contact form" className="space-y-5">
@@ -186,10 +189,12 @@ export function Contact() {
           )}
 
           <div data-build className="w-fit">
-            <ProgressButton state={buttonState} loadingLabel="Sending message">
-              Send message
-              <Send aria-hidden size={16} />
-            </ProgressButton>
+            <Magnetic disabled={buttonState !== "idle"}>
+              <ProgressButton state={buttonState} loadingLabel="Sending message">
+                Send message
+                <Send aria-hidden size={16} />
+              </ProgressButton>
+            </Magnetic>
           </div>
         </form>
       )}

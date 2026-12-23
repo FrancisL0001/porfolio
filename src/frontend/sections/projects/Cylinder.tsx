@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import type { Project } from "../../data/projects";
+import { Magnetic } from "../../effects/Magnetic";
 import {
   activeIndex,
   angleFromFront,
@@ -167,14 +168,16 @@ export function Cylinder({ projects, onOpen }: CylinderProps) {
       </div>
 
       <div className="mt-6 flex items-center justify-center gap-4">
-        <button
-          type="button"
-          aria-label="Previous project"
-          onClick={() => step(-1, false)}
-          className="grid size-11 cursor-pointer place-items-center rounded-full border border-line transition-colors duration-200 hover:border-fg"
-        >
-          <ChevronLeft aria-hidden size={18} />
-        </button>
+        <Magnetic>
+          <button
+            type="button"
+            aria-label="Previous project"
+            onClick={() => step(-1, false)}
+            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line transition-colors duration-200 hover:border-fg"
+          >
+            <ChevronLeft aria-hidden size={18} />
+          </button>
+        </Magnetic>
         <p aria-live="polite" className="min-w-40 text-center font-mono text-xs text-muted">
           <span className="sr-only">Project </span>
           <span className="text-accent">{String(active + 1).padStart(2, "0")}</span>
@@ -183,14 +186,16 @@ export function Cylinder({ projects, onOpen }: CylinderProps) {
           {String(count).padStart(2, "0")}
           {current && <span className="sr-only">: {current.title}</span>}
         </p>
-        <button
-          type="button"
-          aria-label="Next project"
-          onClick={() => step(1, false)}
-          className="grid size-11 cursor-pointer place-items-center rounded-full border border-line transition-colors duration-200 hover:border-fg"
-        >
-          <ChevronRight aria-hidden size={18} />
-        </button>
+        <Magnetic>
+          <button
+            type="button"
+            aria-label="Next project"
+            onClick={() => step(1, false)}
+            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line transition-colors duration-200 hover:border-fg"
+          >
+            <ChevronRight aria-hidden size={18} />
+          </button>
+        </Magnetic>
       </div>
     </div>
   );

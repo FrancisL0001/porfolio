@@ -3,6 +3,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { motion } from "motion/react";
 import type { Project } from "../../data/projects";
 import { usePrefersReducedMotion } from "../../effects/useMediaQuery";
+import { Magnetic } from "../../effects/Magnetic";
 import { formatRange } from "../../lib/format";
 import { ProjectMedia } from "./ProjectCard";
 
@@ -74,14 +75,16 @@ export function ProjectDetail({ project, origin, onClose }: ProjectDetailProps) 
                 {project.title}
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line transition-colors duration-200 hover:border-fg"
-            >
-              <X aria-hidden size={18} />
-            </button>
+            <Magnetic>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line transition-colors duration-200 hover:border-fg"
+              >
+                <X aria-hidden size={18} />
+              </button>
+            </Magnetic>
           </div>
 
           <p className="mt-4 text-muted">{project.summary}</p>
@@ -108,16 +111,18 @@ export function ProjectDetail({ project, origin, onClose }: ProjectDetailProps) 
             <ul className="mt-8 flex flex-wrap gap-3">
               {links.map(({ label, href }) => (
                 <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${label} (opens in a new tab)`}
-                    className="flex min-h-11 items-center gap-2 rounded-full bg-primary shadow-glow px-5 text-sm font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
-                  >
-                    {label}
-                    <ArrowUpRight aria-hidden size={16} />
-                  </a>
+                  <Magnetic>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${label} (opens in a new tab)`}
+                      className="flex min-h-11 items-center gap-2 rounded-full bg-primary shadow-glow px-5 text-sm font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
+                    >
+                      {label}
+                      <ArrowUpRight aria-hidden size={16} />
+                    </a>
+                  </Magnetic>
                 </li>
               ))}
             </ul>

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ResourceState } from "../data/useApiResource";
 import { usePrefersReducedMotion } from "../effects/useMediaQuery";
+import { Magnetic } from "../effects/Magnetic";
 
 interface ResourceViewProps<T> {
   state: ResourceState<T>;
@@ -43,13 +44,15 @@ export function ResourceView<T extends readonly unknown[]>({
         {state.status === "error" && (
           <motion.div key="error" {...fade} role="alert" className="rounded-2xl border border-line p-8">
             <p className="font-mono text-sm text-agent-coral">error: couldn't load {noun}</p>
-            <button
-              type="button"
-              onClick={retry}
-              className="mt-4 min-h-11 cursor-pointer rounded-full border border-line px-5 text-sm transition-colors duration-200 hover:border-fg"
-            >
-              Try again
-            </button>
+            <Magnetic>
+              <button
+                type="button"
+                onClick={retry}
+                className="mt-4 min-h-11 cursor-pointer rounded-full border border-line px-5 text-sm transition-colors duration-200 hover:border-fg"
+              >
+                Try again
+              </button>
+            </Magnetic>
           </motion.div>
         )}
 

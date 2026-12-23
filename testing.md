@@ -85,6 +85,9 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Magnetic: no offset at element center; offset scales with distance and never exceeds `strength × half-size`.
   - Velocity tilt: zero velocity gives zero tilt; tilt follows velocity sign; clamped to the max angle.
   - Both effects apply no transform with `prefers-reduced-motion: reduce` or on coarse (touch) pointers.
+  - Magnetic is on every button-shaped control of the page (navbar resume and theme toggle, hero CTAs,
+    cylinder arrows, project detail close/links, contact send/send-another, retry). Text links and tabs stay still.
+  - A disabled magnet (the send button while it morphs into a progress bar) ignores the pointer and springs back.
 - Experience (3D flythrough):
   - Items render oldest → newest; dates show as "Mon YYYY", a missing end date as "Present".
   - Loading shows skeletons; error shows a message and a working retry; empty list shows an empty state.

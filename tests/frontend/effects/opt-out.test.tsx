@@ -48,6 +48,20 @@ describe("pointer effects opt-out", () => {
     await waitFor(() => expect(magnet.style.transform).toMatch(/translateX\([1-9]/));
   });
 
+  it("a disabled magnet ignores the pointer", async () => {
+    setMediaQueries([FINE_POINTER]);
+    render(
+      <Magnetic disabled>
+        <a href="#x">magnet</a>
+      </Magnetic>,
+    );
+    const magnet = screen.getByText("magnet").parentElement!;
+    magnet.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 40 }) as DOMRect;
+    fireEvent.pointerMove(magnet, { clientX: 100, clientY: 40 });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(magnet.style.transform).not.toMatch(/translateX\([1-9]/);
+  });
+
   it("still render their children when enabled", () => {
     setMediaQueries([FINE_POINTER]);
     renderEffects();

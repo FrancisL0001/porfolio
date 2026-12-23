@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Link } from "react-router";
 import { RESUME_FILENAME, RESUME_URL, SECTIONS } from "../app/sections";
 import { usePrefersReducedMotion } from "../effects/useMediaQuery";
+import { Magnetic } from "../effects/Magnetic";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
 import { useNavScroll } from "./useNavScroll";
@@ -75,15 +76,19 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <a
-            href={RESUME_URL}
-            download={RESUME_FILENAME}
-            className="flex items-center gap-2 rounded-full bg-primary shadow-glow px-4 py-2 text-sm font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
-          >
-            <Download aria-hidden size={16} />
-            Resume
-          </a>
+          <Magnetic>
+            <ThemeToggle />
+          </Magnetic>
+          <Magnetic>
+            <a
+              href={RESUME_URL}
+              download={RESUME_FILENAME}
+              className="flex items-center gap-2 rounded-full bg-primary shadow-glow px-4 py-2 text-sm font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
+            >
+              <Download aria-hidden size={16} />
+              Resume
+            </a>
+          </Magnetic>
           <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} active={active} />
         </div>
       </nav>
