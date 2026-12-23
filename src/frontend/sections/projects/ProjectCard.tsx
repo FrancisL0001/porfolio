@@ -34,7 +34,7 @@ interface ProjectCardProps {
  */
 export function ProjectCard({ project, onActivate, tabIndex, buttonRef }: ProjectCardProps) {
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-200 hover:border-muted">
+    <article data-build className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-200 hover:border-muted">
       <ProjectMedia project={project} className="aspect-[16/10] border-b border-line" />
       <div className="flex flex-1 flex-col p-5">
         {project.start && <p className="font-mono text-xs text-accent">{formatRange(project.start, project.end)}</p>}

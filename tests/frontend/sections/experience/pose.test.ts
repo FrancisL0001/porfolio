@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEPTH_PX, cardPose, focusFromProgress } from "../../../../src/frontend/sections/experience/pose";
+import { DEPTH_PX, cardPose, focusFromProgress, stageOnScreen } from "../../../../src/frontend/sections/experience/pose";
 
 describe("cardPose", () => {
   it("puts the focused card at the camera plane, centered and fully visible", () => {
@@ -49,5 +49,18 @@ describe("focusFromProgress", () => {
   it("handles a single card or none", () => {
     expect(focusFromProgress(0.7, 1)).toBe(0);
     expect(focusFromProgress(0.7, 0)).toBe(0);
+  });
+});
+
+describe("stageOnScreen", () => {
+  const VH = 800;
+  it("is true while the track fills the screen", () => {
+    expect(stageOnScreen(0, 3000, VH)).toBe(true);
+    expect(stageOnScreen(-2000, 800, VH)).toBe(true);
+  });
+  it("is false while the stage is still rising into view or after it has left", () => {
+    expect(stageOnScreen(500, 3500, VH)).toBe(false); // top of the track still in the lower part of the screen
+    expect(stageOnScreen(-2800, 200, VH)).toBe(false); // only the end of the track is left, at the top
+    expect(stageOnScreen(0, 3000, 0)).toBe(false);
   });
 });

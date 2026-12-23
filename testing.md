@@ -44,6 +44,30 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 ### Footer
 - Renders on every public route (not on `/lfs`); © current year and name; GitHub/LinkedIn open in a new tab and say so; resume link has `download`; "Back to top" targets the top of the page.
 
+### Agentic build (cursors building each section)
+- Content is always in the DOM: building only changes how blocks look (opacity/clip), never whether text exists. Screen readers, find-in-page and tests see everything from the first render.
+- A section builds once per visit (per home-page mount): when it is engaged (visible enough) for a short dwell, cursors draw a wireframe over each block, then reveal it. Revisiting shows it finished; a remount of a built root (e.g. a retried request) does not rebuild it.
+- Never in the way: any pointer press or keypress, focus moving into the section, or the section scrolling out of engagement finishes its build instantly (every block visible, cursors gone).
+- Anchor jumps (navbar, hero buttons): sections passed on the way show up finished; only the target builds.
+- API-backed sections: the wireframe covers the skeleton straight away; cursors wait while loading, then build the real content when it arrives. An error ends the build and shows the error state (with retry) normally.
+- Experience: each flythrough card builds when it reaches the front, only after the section itself has finished. Projects: the cylinder faces build once, as part of the section.
+- Reduced motion: no build, no cursors, no section fades: everything visible at once.
+- Phones (coarse pointer): 2 cursors instead of 4.
+- Cursors are decorative: `aria-hidden`, `pointer-events: none`.
+- Build timeline (pure):
+  - Every block is visited by exactly one cursor; blocks are revealed in the order they are visited; every block is fully revealed by the end of the work phase.
+  - A cursor reaches a block before its wireframe appears there, and the wireframe appears before the reveal.
+  - Total duration stays within the cap however many blocks there are; no blocks → nothing to animate.
+  - Cursors leave and fade out after the work phase.
+- Engagement (pure): tall sections (taller than the screen) engage on visible height, short ones on their visible share; hysteresis so a section on the threshold does not flicker between states.
+- Measurement (pure): block positions are in the root's own (untransformed) coordinates, also when the root is scaled; a zero-size root (jsdom, `display: none`) does not produce NaN.
+
+### Section transitions ("separate pages" feel)
+- As a section leaves the screen it fades, shrinks slightly and (on fine pointers) blurs; the next one comes forward. Normal scrolling: no scroll hijacking, no snapping.
+- Transition style (pure): fully clear while the section fills the reading area; monotonic fade on enter and exit; never fully transparent while it is the only thing on screen. Shrinks toward the edge still visible, so tall sections (the flythrough track) do not jump.
+- Reduced motion: no transition styles at all.
+- _Manual check in real browsers: the flythrough's sticky stage and the cylinder's 3D still work inside a fading section; scrolling stays smooth on a phone._
+
 ### Data layer (`src/frontend/data/`)
 - Parses valid responses into typed objects.
 - Network error / non-2xx / malformed JSON → typed error, never an unhandled rejection.
@@ -202,3 +226,5 @@ Production layout: site on `example.com` (Vercel), API on `api.example.com` (Rai
 |------|-----|------|
 | 2026-12-21 | Dev server: frontend modules in `src/frontend/api/` were served at `/api/*.ts`, which the Vite proxy forwarded to FastAPI (404), so the app failed to load in dev once a section imported them. Production builds and tests were unaffected. Fixed by renaming the folder to `src/frontend/data/`. | `tests/frontend/app/devServer.test.ts`: no served file may have a URL under the proxied `/api` prefix. |
 | 2026-12-22 | Navbar stayed pinned (never hid on scroll) after clicking the theme toggle or a navbar link with the mouse, until the page was reloaded or something else was clicked. Mouse clicks focus buttons/links in Chrome and Firefox, and the "keep shown while focus is inside" rule counted that focus. Fixed by counting keyboard focus only: focus that follows a pointer press inside the navbar is ignored. | `tests/frontend/components/navbar.test.tsx`: "still hides after … is clicked with the mouse" (theme toggle and section link). |
+| 2026-12-22 | Agentic build (caught in a real browser before merge): cursors spawning just outside the content edge made the page wider than the screen while a section was building, so phones zoomed out (390 px viewport laid out at 466 px). Fixed by clipping the cursor overlay sideways just inside the page padding. | _Manual check: jsdom has no layout._ Measured in headless Chrome at 390 px: `scrollWidth` stays 390 during a build. |
+| 2026-12-22 | Agentic build (caught before merge): the last experience card stayed "at the front" after the flythrough stage scrolled off, so it built off screen when the visitor scrolled past to Projects. Fixed by building cards only while the stage fills the screen. | `tests/frontend/sections/experience/pose.test.ts`: `stageOnScreen` is false while the stage rises into view and after it has left. |

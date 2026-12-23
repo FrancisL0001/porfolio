@@ -24,6 +24,7 @@ export function Skills() {
   return (
     <div>
       <div
+        data-build
         role="tablist"
         aria-label="Skill categories"
         onKeyDown={onKeyDown}
@@ -65,6 +66,7 @@ export function Skills() {
 
       <div
         id={`${baseId}-panel`}
+        data-build
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${group.id}`}
         tabIndex={0}

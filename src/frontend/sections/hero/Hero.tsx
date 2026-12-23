@@ -1,56 +1,44 @@
 import { ArrowDown, ArrowUpRight, Send } from "lucide-react";
-import { motion, type Variants } from "motion/react";
+import { BuildRoot } from "../../build/BuildRoot";
+import { PageSection } from "../../build/PageSection";
 import { profile } from "../../content/profile";
 import { Magnetic } from "../../effects/Magnetic";
-import { usePrefersReducedMotion } from "../../effects/useMediaQuery";
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
-};
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
-};
-
+/** The first "page": built by the agents as the site loads. */
 export function Hero() {
-  // With reduced motion, render the final state immediately: nothing starts hidden.
-  const reducedMotion = usePrefersReducedMotion();
-
   return (
-    <section aria-labelledby="hero-title" className="relative flex min-h-[80svh] flex-col justify-center py-16">
+    <PageSection aria-labelledby="hero-title" className="relative flex min-h-[80svh] flex-col justify-center py-16">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--line)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-size-[24px_24px]"
       />
-      <motion.div variants={container} initial={reducedMotion ? false : "hidden"} animate="show">
-        <motion.p variants={item} className="font-mono text-sm text-accent">
+      <BuildRoot id="hero">
+        <p data-build className="w-fit font-mono text-sm text-accent">
           ~/portfolio $ whoami
           <span aria-hidden className="ml-1 inline-block h-4 w-2 translate-y-0.5 animate-blink bg-accent" />
-        </motion.p>
+        </p>
 
-        <motion.h1
+        <h1
+          data-build
           id="hero-title"
-          variants={item}
-          className="mt-4 font-display text-6xl font-bold leading-[0.95] tracking-tight md:text-8xl"
+          className="mt-4 w-fit font-display text-6xl font-bold leading-[0.95] tracking-tight md:text-8xl"
         >
           {profile.name}
-        </motion.h1>
+        </h1>
 
-        <motion.p variants={item} className="mt-6 max-w-xl text-lg text-muted md:text-xl">
+        <p data-build className="mt-6 max-w-xl text-lg text-muted md:text-xl">
           {profile.summary}
-        </motion.p>
+        </p>
 
-        <motion.ul variants={item} aria-label="Focus areas" className="mt-6 flex flex-wrap gap-2">
+        <ul data-build aria-label="Focus areas" className="mt-6 flex w-fit flex-wrap gap-2">
           {profile.tags.map((tag) => (
             <li key={tag} className="rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">
               {tag}
             </li>
           ))}
-        </motion.ul>
+        </ul>
 
-        <motion.div variants={item} className="mt-10 flex flex-wrap gap-3">
+        <div data-build className="mt-10 flex w-fit flex-wrap gap-3">
           <Magnetic>
             <a
               href="#projects"
@@ -69,9 +57,9 @@ export function Hero() {
               <Send aria-hidden size={16} />
             </a>
           </Magnetic>
-        </motion.div>
+        </div>
 
-        <motion.ul variants={item} aria-label="Elsewhere" className="mt-8 flex gap-6">
+        <ul data-build aria-label="Elsewhere" className="mt-8 flex w-fit gap-6">
           {profile.links.map(({ label, href }) => (
             <li key={label}>
               <a
@@ -90,8 +78,8 @@ export function Hero() {
               </a>
             </li>
           ))}
-        </motion.ul>
-      </motion.div>
-    </section>
+        </ul>
+      </BuildRoot>
+    </PageSection>
   );
 }

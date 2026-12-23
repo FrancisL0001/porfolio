@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useBuildWait } from "../../build/BuildRoot";
 import { ResourceView } from "../../components/ResourceView";
 import { fetchProjects, type Project } from "../../data/projects";
 import { useApiResource } from "../../data/useApiResource";
@@ -12,6 +13,7 @@ import { ProjectGrid } from "./ProjectGrid";
 export function Projects() {
   const { state, retry } = useApiResource(fetchProjects);
   const reducedMotion = usePrefersReducedMotion();
+  useBuildWait(state.status === "loading");
   const [open, setOpen] = useState<{ project: Project; origin: HTMLElement } | null>(null);
   const onOpen = (project: Project, origin: HTMLElement) => setOpen({ project, origin });
 
@@ -24,9 +26,11 @@ export function Projects() {
         emptyText="No projects to show yet."
         skeleton={
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <ProjectCardSkeleton />
-            <ProjectCardSkeleton />
-            <ProjectCardSkeleton />
+            {[0, 1, 2].map((i) => (
+              <div key={i} data-build>
+                <ProjectCardSkeleton />
+              </div>
+            ))}
           </div>
         }
       >

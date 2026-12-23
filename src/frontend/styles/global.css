@@ -85,3 +85,10 @@ body {
 .theme-switching * {
   transition: none !important;
 }
+
+/* Agentic build (build/BuildRoot.tsx): blocks wait unseen until a cursor builds them.
+   Only opacity: the content is in the DOM and readable by assistive tech throughout. */
+[data-build-state="pending"] [data-build]:not([data-built]),
+[data-build-state="building"] [data-build]:not([data-built]) {
+  opacity: 0;
+}

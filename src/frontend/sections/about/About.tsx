@@ -5,7 +5,7 @@ import { VelocityTilt } from "../../effects/VelocityTilt";
 export function About() {
   return (
     <div className="grid items-start gap-12 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <figure className="mx-auto w-full max-w-xs md:mx-0">
+      <figure data-build className="mx-auto w-full max-w-xs md:mx-0">
         <VelocityTilt className="overflow-hidden rounded-2xl border border-line bg-surface">
           <img
             src={portrait}
@@ -23,11 +23,11 @@ export function About() {
       <div>
         <div className="max-w-prose space-y-4 text-lg leading-relaxed">
           {profile.about.map((paragraph) => (
-            <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+            <p data-build key={paragraph.slice(0, 32)}>{paragraph}</p>
           ))}
         </div>
 
-        <dl className="mt-10 grid gap-x-8 gap-y-4 sm:grid-cols-3">
+        <dl data-build className="mt-10 grid gap-x-8 gap-y-4 sm:grid-cols-3">
           {profile.facts.map(({ label, value }) => (
             <div key={label}>
               <dt className="font-mono text-xs uppercase tracking-wider text-muted">{label}</dt>
@@ -36,8 +36,8 @@ export function About() {
           ))}
         </dl>
 
-        <h3 className="mt-10 font-mono text-xs uppercase tracking-wider text-muted">off the clock</h3>
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <h3 data-build className="mt-10 w-fit font-mono text-xs uppercase tracking-wider text-muted">off the clock</h3>
+        <ul data-build className="mt-3 flex w-fit flex-wrap gap-2">
           {profile.hobbies.map(({ label, detail }) => (
             <li key={label} className="rounded-full border border-line px-3 py-1 text-sm">
               {label}

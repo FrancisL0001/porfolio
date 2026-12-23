@@ -2,6 +2,8 @@
 
 Personal website of Francois Leutou: React + TypeScript + Tailwind frontend, FastAPI + Postgres backend, with a hidden admin panel for managing content.
 
+Each section is "built" by agent cursors as you scroll to it, and fades like a page turn as you leave. Any click or keypress skips the build, and with reduced motion everything shows at once.
+
 ## Quick start
 
 Requires Node 22+, Python 3.13+, Docker.

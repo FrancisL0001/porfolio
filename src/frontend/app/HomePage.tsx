@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { BuildProvider } from "../build/BuildProvider";
 import { Section } from "../components/Section";
 import { About } from "../sections/about/About";
 import { Experience } from "../sections/experience/Experience";
@@ -19,7 +20,7 @@ const SECTION_BODIES: Partial<Record<SectionId, ComponentType>> = {
 
 export function HomePage() {
   return (
-    <>
+    <BuildProvider>
       <Hero />
       {SECTIONS.map(({ id, label }, i) => {
         const Body = SECTION_BODIES[id];
@@ -29,6 +30,6 @@ export function HomePage() {
           </Section>
         );
       })}
-    </>
+    </BuildProvider>
   );
 }

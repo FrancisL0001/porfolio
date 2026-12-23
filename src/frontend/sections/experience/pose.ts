@@ -29,3 +29,8 @@ export function focusFromProgress(progress: number, count: number): number {
   if (count <= 1) return 0;
   return Math.min(1, Math.max(0, progress)) * (count - 1);
 }
+
+/** The flythrough stage fills the screen: the track spans the middle band of the viewport. */
+export function stageOnScreen(top: number, bottom: number, viewport: number): boolean {
+  return viewport > 0 && top <= 0.4 * viewport && bottom >= 0.6 * viewport;
+}

@@ -93,10 +93,10 @@ export function Contact() {
   return (
     <div className="grid gap-12 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div>
-        <p className="max-w-sm text-lg leading-relaxed">
+        <p data-build className="max-w-sm text-lg leading-relaxed">
           Have a question, an opportunity, or a project in mind? Send a message and I'll get back to you.
         </p>
-        <ul aria-label="Profiles" className="mt-8 space-y-3">
+        <ul data-build aria-label="Profiles" className="mt-8 w-fit space-y-3">
           {profile.links.map(({ label, href }) => (
             <li key={label}>
               <a
@@ -134,7 +134,7 @@ export function Contact() {
         </div>
       ) : (
         <form onSubmit={onSubmit} aria-label="Contact form" className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div data-build className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor={nameProps.id} className="font-mono text-xs uppercase tracking-wider text-muted">
                 {nameLabel}
@@ -151,7 +151,7 @@ export function Contact() {
             </div>
           </div>
 
-          <div>
+          <div data-build>
             <label htmlFor={messageProps.id} className="font-mono text-xs uppercase tracking-wider text-muted">
               {messageLabel}
             </label>
@@ -185,10 +185,12 @@ export function Contact() {
             </p>
           )}
 
-          <ProgressButton state={buttonState} loadingLabel="Sending message">
-            Send message
-            <Send aria-hidden size={16} />
-          </ProgressButton>
+          <div data-build className="w-fit">
+            <ProgressButton state={buttonState} loadingLabel="Sending message">
+              Send message
+              <Send aria-hidden size={16} />
+            </ProgressButton>
+          </div>
         </form>
       )}
     </div>

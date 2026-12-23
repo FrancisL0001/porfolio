@@ -1,3 +1,4 @@
+import { useBuildWait } from "../../build/BuildRoot";
 import { ResourceView } from "../../components/ResourceView";
 import { fetchExperiences } from "../../data/experiences";
 import { useApiResource } from "../../data/useApiResource";
@@ -9,6 +10,7 @@ import { Timeline } from "./Timeline";
 export function Experience() {
   const { state, retry } = useApiResource(fetchExperiences);
   const reducedMotion = usePrefersReducedMotion();
+  useBuildWait(state.status === "loading");
 
   return (
     <ResourceView
@@ -18,8 +20,12 @@ export function Experience() {
       emptyText="Nothing on the timeline yet."
       skeleton={
         <div className="space-y-6">
-          <ExperienceCardSkeleton />
-          <ExperienceCardSkeleton />
+          <div data-build>
+            <ExperienceCardSkeleton />
+          </div>
+          <div data-build>
+            <ExperienceCardSkeleton />
+          </div>
         </div>
       }
     >

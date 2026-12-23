@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -6,14 +6,23 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { BuildRoot } from "../../build/BuildRoot";
 import type { Experience } from "../../data/experiences";
 import { ExperienceCard } from "./ExperienceCard";
-import { cardPose, focusFromProgress } from "./pose";
+import { cardPose, focusFromProgress, stageOnScreen } from "./pose";
 import { formatRange } from "../../lib/format";
 
 const SCROLL_PER_CARD_SVH = 80;
 
-function FlyCard({ experience, index, focus }: { experience: Experience; index: number; focus: MotionValue<number> }) {
+interface FlyCardProps {
+  experience: Experience;
+  index: number;
+  focus: MotionValue<number>;
+  /** At the front of a stage that is on screen: the agents build it. */
+  building: boolean;
+}
+
+function FlyCard({ experience, index, focus, building }: FlyCardProps) {
   const z = useTransform(focus, (f) => cardPose(index, f).z);
   const x = useTransform(focus, (f) => cardPose(index, f).x);
   const opacity = useTransform(focus, (f) => cardPose(index, f).opacity);
@@ -25,7 +34,9 @@ function FlyCard({ experience, index, focus }: { experience: Experience; index: 
       className="absolute w-[min(88vw,38rem)]"
       style={{ z, x, opacity, pointerEvents, zIndex: -index }}
     >
-      <ExperienceCard experience={experience} />
+      <BuildRoot id={`experience-${experience.id}`} active={building}>
+        <ExperienceCard experience={experience} />
+      </BuildRoot>
     </motion.li>
   );
 }
@@ -41,6 +52,15 @@ export function Flythrough({ experiences }: { experiences: Experience[] }) {
   const focus = useTransform(scrollYProgress, (p) => focusFromProgress(p, count));
   const [current, setCurrent] = useState(0);
   useMotionValueEvent(focus, "change", (f) => setCurrent(Math.round(f)));
+  // Cards build only while the stage fills the screen: not while it rises into view or after it has left.
+  const { scrollY } = useScroll();
+  const [staged, setStaged] = useState(false);
+  const checkStaged = () => {
+    const r = trackRef.current?.getBoundingClientRect();
+    setStaged(r ? stageOnScreen(r.top, r.bottom, window.innerHeight) : false);
+  };
+  useMotionValueEvent(scrollY, "change", checkStaged);
+  useEffect(checkStaged, []);
 
   const active = experiences[current];
 
@@ -56,7 +76,7 @@ export function Flythrough({ experiences }: { experiences: Experience[] }) {
           className="relative grid h-full w-full place-items-center [transform-style:preserve-3d]"
         >
           {experiences.map((experience, i) => (
-            <FlyCard key={experience.id} experience={experience} index={i} focus={focus} />
+            <FlyCard key={experience.id} experience={experience} index={i} focus={focus} building={staged && i === current} />
           ))}
         </ol>
 
