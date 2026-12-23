@@ -13,3 +13,17 @@ export function formatRange(start: MonthString, end: MonthString | null): string
   if (end === start) return formatMonth(start);
   return `${formatMonth(start)} – ${end ? formatMonth(end) : "Present"}`;
 }
+
+/** The current month as "YYYY-MM" (UTC, like formatMonth). */
+export function monthOf(date: Date): MonthString {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Like formatRange, but an end month that has not passed yet reads as expected:
+ * "Sep 2023 – Expected May 2027". It becomes a plain range once that month is over.
+ */
+export function formatStudyRange(start: MonthString, end: MonthString | null, now: Date = new Date()): string {
+  if (end && end >= monthOf(now)) return `${formatMonth(start)} – Expected ${formatMonth(end)}`;
+  return formatRange(start, end);
+}

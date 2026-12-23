@@ -7,7 +7,7 @@ import { installFakeAdmin, json } from "./fakeAdminApi";
 
 afterEach(() => vi.useRealTimers());
 
-async function openDashboard(tab?: "Projects" | "Experiences") {
+async function openDashboard(tab?: "Projects" | "Experiences" | "Education") {
   renderApp("/lfs");
   await screen.findByRole("button", { name: "Sign out" });
   if (tab) await userEvent.click(screen.getByRole("tab", { name: tab }));
@@ -268,5 +268,35 @@ describe("experiences", () => {
       published: false,
     });
     expect(await screen.findByText("Globex")).toBeTruthy();
+  });
+});
+
+describe("education", () => {
+  it("creates an education item with courses one per line, with no reorder handles", async () => {
+    const api = installFakeAdmin();
+    await openDashboard("Education");
+    await screen.findByText("Brown University");
+    expect(screen.queryByRole("button", { name: /^Reorder/ })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "New education item" }));
+    const dialog = screen.getByRole("dialog", { name: "New education item" });
+    await userEvent.type(within(dialog).getByLabelText(/^Institution/), "CodePath");
+    await userEvent.type(within(dialog).getByLabelText(/^Program/), "Advanced Software Engineering");
+    await userEvent.type(within(dialog).getByLabelText(/^Start/), "2025-06");
+    await userEvent.type(within(dialog).getByLabelText(/^Relevant courses/), "Systems design{Enter}  {Enter}Testing ");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(api.callsTo("POST", "/lfs/education")[0]?.body).toEqual({
+      institution: "CodePath",
+      program: "Advanced Software Engineering",
+      location: null,
+      start: "2025-06",
+      end: null,
+      courses: ["Systems design", "Testing"],
+      notes: [],
+      published: false,
+    });
+    expect(await screen.findByText("CodePath")).toBeTruthy();
   });
 });

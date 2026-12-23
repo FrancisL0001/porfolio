@@ -4,7 +4,7 @@ import { formatRange } from "../lib/format";
 import { parseItem, type AdminItem, type FieldSpec } from "./fields";
 
 export interface ContentKind {
-  path: "/lfs/projects" | "/lfs/experiences";
+  path: "/lfs/projects" | "/lfs/experiences" | "/lfs/education";
   noun: string;
   fields: readonly FieldSpec[];
   title: (item: AdminItem) => string;
@@ -52,6 +52,24 @@ export const EXPERIENCES: ContentKind = {
     { name: "end", label: "End", kind: "month", hint: `${MONTH_HINT}. Empty if ongoing.` },
     { name: "bullets", label: "Bullets", kind: "lines", hint: "One per line." },
     { name: "tech", label: "Tech", kind: "tags", hint: "Comma-separated." },
+    { name: "published", label: "Published", kind: "checkbox" },
+  ],
+};
+
+export const EDUCATION: ContentKind = {
+  path: "/lfs/education",
+  noun: "education item",
+  reorderable: false,
+  title: (item) => String(item.institution),
+  subtitle: (item) => `${String(item.program)} · ${dates(item)}`,
+  fields: [
+    { name: "institution", label: "Institution", kind: "text", required: true, maxLength: 120 },
+    { name: "program", label: "Program", kind: "text", required: true, maxLength: 160, hint: "Degree, major or course, e.g. Sc.B. Mathematics-Computer Science." },
+    { name: "location", label: "Location", kind: "text", maxLength: 120 },
+    { name: "start", label: "Start", kind: "month", required: true, hint: MONTH_HINT },
+    { name: "end", label: "End", kind: "month", hint: `${MONTH_HINT}. A future month shows as expected; empty if ongoing.` },
+    { name: "courses", label: "Relevant courses", kind: "lines", hint: "One per line." },
+    { name: "notes", label: "Notes", kind: "lines", hint: "Honors, GPA, thesis… One per line." },
     { name: "published", label: "Published", kind: "checkbox" },
   ],
 };

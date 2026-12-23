@@ -66,6 +66,8 @@ BULLETS_MAX, BULLET_MAX = 10, 300
 TECH_MAX, TECH_ITEM_MAX = 20, 40
 Bullets = Annotated[list[Line(BULLET_MAX)], Field(max_length=BULLETS_MAX)]
 Tech = Annotated[list[Line(TECH_ITEM_MAX)], Field(max_length=TECH_MAX)]
+COURSES_MAX, COURSE_MAX = 40, 120
+Courses = Annotated[list[Line(COURSE_MAX)], Field(max_length=COURSES_MAX)]
 
 
 def check_dates_ordered(start: date | None, end: date | None) -> None:

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { nextTabIndex } from "../sections/skills/tabs";
 import { ContentPanel } from "./ContentPanel";
-import { EXPERIENCES, PROJECTS } from "./content";
+import { EDUCATION, EXPERIENCES, PROJECTS } from "./content";
 import { listMessages } from "./messages";
 import { MessagesPanel } from "./MessagesPanel";
 import { buttonClass } from "./ui";
@@ -11,6 +11,7 @@ const TABS = [
   { id: "messages", label: "Messages" },
   { id: "projects", label: "Projects" },
   { id: "experiences", label: "Experiences" },
+  { id: "education", label: "Education" },
 ] as const;
 
 export function Dashboard({ onSignOut }: { onSignOut: () => void }) {
@@ -78,6 +79,7 @@ export function Dashboard({ onSignOut }: { onSignOut: () => void }) {
           {current.id === "messages" && <MessagesPanel list={messages} />}
           {current.id === "projects" && <ContentPanel kind={PROJECTS} />}
           {current.id === "experiences" && <ContentPanel kind={EXPERIENCES} />}
+          {current.id === "education" && <ContentPanel kind={EDUCATION} />}
         </div>
       </main>
     </div>

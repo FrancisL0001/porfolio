@@ -38,6 +38,20 @@ export const experienceRow = (id: number, organization: string, extra: Partial<R
   ...extra,
 });
 
+export const educationRow = (id: number, institution: string, extra: Partial<Row> = {}): Row => ({
+  id,
+  institution,
+  program: "Sc.B. Mathematics-Computer Science",
+  location: null,
+  start: "2023-09",
+  end: "2027-05",
+  notes: [],
+  courses: [],
+  published: true,
+  ...stamp,
+  ...extra,
+});
+
 export const messageRow = (id: number, name: string, read: boolean, created_at = "2026-12-20T09:30:00Z"): Row => ({
   id,
   name,
@@ -54,10 +68,11 @@ export const json = (data: unknown, status = 200) =>
  * A small in-memory stand-in for /api/lfs/*, installed as `fetch`. It records every call;
  * `override` lets a test answer a specific request differently (errors, 401s).
  */
-export function installFakeAdmin(seed: { projects?: Row[]; experiences?: Row[]; messages?: Row[] } = {}) {
+export function installFakeAdmin(seed: { projects?: Row[]; experiences?: Row[]; education?: Row[]; messages?: Row[] } = {}) {
   const db: Record<string, Row[]> = {
     projects: seed.projects ?? [projectRow(1, "Widget"), projectRow(2, "Gadget", { published: false })],
     experiences: seed.experiences ?? [experienceRow(1, "Acme")],
+    education: seed.education ?? [educationRow(1, "Brown University")],
     messages: seed.messages ?? [messageRow(2, "Grace", false), messageRow(1, "Ada", true, "2026-12-19T09:30:00Z")],
   };
   const calls: Call[] = [];
@@ -77,7 +92,7 @@ export function installFakeAdmin(seed: { projects?: Row[]; experiences?: Row[]; 
       }
 
       if (path === "/lfs/session") return new Response(null, { status: 204 });
-      const match = /^\/lfs\/(projects|experiences|messages)(?:\/(order|\d+))?$/.exec(path);
+      const match = /^\/lfs\/(projects|experiences|education|messages)(?:\/(order|\d+))?$/.exec(path);
       if (!match) throw new TypeError(`network disabled in tests: ${method} ${url}`);
       const kind = match[1] as string;
       const rows = db[kind] as Row[];

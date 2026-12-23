@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Experience, Message, Project
-from app.schemas.common import BULLET_MAX, BULLETS_MAX, TECH_MAX
+from app.models import Education, Experience, Message, Project
+from app.schemas.common import BULLET_MAX, BULLETS_MAX, COURSE_MAX, COURSES_MAX, TECH_MAX
 
 EXPERIENCE: dict[str, Any] = {
     "organization": "Acme",
@@ -16,6 +16,16 @@ EXPERIENCE: dict[str, Any] = {
     "end": "2024-06",
     "bullets": ["Built things"],
     "tech": ["Python"],
+    "published": True,
+}
+EDUCATION: dict[str, Any] = {
+    "institution": "Brown University",
+    "program": "Sc.B. Mathematics-Computer Science",
+    "location": "Providence, RI",
+    "start": "2023-09",
+    "end": "2027-05",
+    "notes": ["Dean's list"],
+    "courses": ["CSCI 0300 Fundamentals of Computer Systems"],
     "published": True,
 }
 PROJECT: dict[str, Any] = {
@@ -62,6 +72,10 @@ ROUTES = [
     ("PUT", "/api/lfs/projects/order"),
     ("PUT", "/api/lfs/projects/1"),
     ("DELETE", "/api/lfs/projects/1"),
+    ("GET", "/api/lfs/education"),
+    ("POST", "/api/lfs/education"),
+    ("PUT", "/api/lfs/education/1"),
+    ("DELETE", "/api/lfs/education/1"),
     ("GET", "/api/lfs/messages"),
     ("PATCH", "/api/lfs/messages/1"),
     ("DELETE", "/api/lfs/messages/1"),
@@ -155,12 +169,65 @@ def test_invalid_replacement_leaves_the_record_unchanged(admin: TestClient) -> N
     assert admin.get("/api/lfs/experiences").json()[0]["end"] == EXPERIENCE["end"]
 
 
-@pytest.mark.parametrize("kind", ["experiences", "projects", "messages"])
+@pytest.mark.parametrize("kind", ["experiences", "projects", "education", "messages"])
 def test_unknown_ids_are_404(admin: TestClient, kind: str) -> None:
     assert admin.delete(f"/api/lfs/{kind}/999").status_code == 404
-    body = {"read": True} if kind == "messages" else EXPERIENCE if kind == "experiences" else PROJECT
+    body = {"messages": {"read": True}, "experiences": EXPERIENCE, "education": EDUCATION}.get(kind, PROJECT)
     method = "PATCH" if kind == "messages" else "PUT"
     assert admin.request(method, f"/api/lfs/{kind}/999", json=body).status_code == 404
+
+
+# --- Education ------------------------------------------------------------------------------
+
+
+def test_education_crud_round_trip(admin: TestClient, db_session: Session) -> None:
+    created = create(admin, "education", EDUCATION)
+    assert {k: created[k] for k in EDUCATION} == EDUCATION
+    assert {"id", "created_at", "updated_at"} <= created.keys()
+
+    body = {**EDUCATION, "program": "Sc.M. Computer Science", "end": None, "courses": []}
+    replaced = admin.put(f"/api/lfs/education/{created['id']}", json=body)
+    assert replaced.status_code == 200
+    assert (replaced.json()["program"], replaced.json()["end"], replaced.json()["courses"]) == (
+        "Sc.M. Computer Science",
+        None,
+        [],
+    )
+
+    assert admin.delete(f"/api/lfs/education/{created['id']}").status_code == 204
+    assert count(db_session, Education) == 0
+
+
+def test_education_drafts_are_admin_only_and_order_matches_public(admin: TestClient) -> None:
+    older = create(admin, "education", {**EDUCATION, "start": "2020-09", "end": "2023-06"})
+    newer = create(admin, "education", {**EDUCATION, "start": "2026-06", "end": None})
+    draft = create(admin, "education", {**EDUCATION, "published": False})
+    assert [e["id"] for e in admin.get("/api/lfs/education").json()] == [newer["id"], draft["id"], older["id"]]
+    assert [e["id"] for e in admin.get("/api/education").json()] == [newer["id"], older["id"]]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"admin": True}, id="unknown-field"),
+        pytest.param({"institution": None}, id="missing-institution"),
+        pytest.param({"program": "   "}, id="blank-program"),
+        pytest.param({"program": "x" * 161}, id="program-too-long"),
+        pytest.param({"institution": "a\x00b"}, id="nul"),
+        pytest.param({"start": "2024-13"}, id="month-13"),
+        pytest.param({"end": "2023-08"}, id="end-before-start"),
+        pytest.param({"notes": ["x"] * (BULLETS_MAX + 1)}, id="too-many-notes"),
+        pytest.param({"notes": ["x" * (BULLET_MAX + 1)]}, id="note-too-long"),
+        pytest.param({"courses": ["x"] * (COURSES_MAX + 1)}, id="too-many-courses"),
+        pytest.param({"courses": ["x" * (COURSE_MAX + 1)]}, id="course-too-long"),
+        pytest.param({"courses": [" "]}, id="blank-course"),
+        pytest.param({"published": None}, id="published-missing"),
+    ],
+)
+def test_invalid_education_is_rejected(admin: TestClient, db_session: Session, change: dict) -> None:
+    body = {k: v for k, v in {**EDUCATION, **change}.items() if v is not None or k in {"end", "location"}}
+    assert admin.post("/api/lfs/education", json=body).status_code == 422
+    assert count(db_session, Education) == 0
 
 
 @pytest.mark.parametrize("bad_id", ["abc", "0", "-1", str(2**31), "1.5"])

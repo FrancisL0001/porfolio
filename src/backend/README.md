@@ -99,6 +99,7 @@ migrations/     # Alembic migrations
 |--------|------|-------------|
 | GET | `/api/health` | Liveness + database reachability |
 | GET | `/api/experiences` | Published experiences, oldest first. Dates are `YYYY-MM`; `end: null` means ongoing. |
+| GET | `/api/education` | Published education, newest first. Dates are `YYYY-MM`; `end: null` means ongoing (a future `end` shows as expected). |
 | GET | `/api/projects` | Published projects by `position`, then newest first. Dates are `YYYY-MM` or `null`. |
 | POST · GET · DELETE | `/api/lfs/session` | Admin login (`{"password"}` → `204` + cookie; `401`, `429`, `503`) · session check (`204`/`401`) · logout (`204`). |
 | GET · POST | `/api/lfs/experiences` | Admin: all experiences (drafts too, with `published` and timestamps) · create (`201`). |
@@ -106,6 +107,8 @@ migrations/     # Alembic migrations
 | GET · POST | `/api/lfs/projects` | Admin: all projects in display order (with `position`) · create (`201`, added last). |
 | PUT | `/api/lfs/projects/order` | Admin: `{"ids": [...]}` listing every project exactly once sets the order; otherwise `422`. |
 | PUT · DELETE | `/api/lfs/projects/{id}` | Admin: replace the whole record (position kept) · delete (`204`). |
+| GET · POST | `/api/lfs/education` | Admin: all education items (drafts too, with `published` and timestamps) · create (`201`). |
+| PUT · DELETE | `/api/lfs/education/{id}` | Admin: replace the whole record · delete (`204`). `404` if unknown. |
 | GET | `/api/lfs/messages` | Admin: contact messages, newest first. |
 | PATCH · DELETE | `/api/lfs/messages/{id}` | Admin: `{"read": bool}` · delete (`204`). |
 | POST | `/api/contact` | Store a contact message. `201` on success, `422` on invalid input, `429` (+ `Retry-After`) when rate limited. A filled `website` honeypot returns `201` but stores nothing. |

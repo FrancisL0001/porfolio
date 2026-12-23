@@ -88,6 +88,13 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Magnetic is on every button-shaped control of the page (navbar resume and theme toggle, hero CTAs,
     cylinder arrows, project detail close/links, contact send/send-another, retry). Text links and tabs stay still.
   - A disabled magnet (the send button while it morphs into a progress bar) ignores the pointer and springs back.
+- Education (between About and Experience; simple stacked cards):
+  - Items render newest first, in one list; each card shows institution, program, dates, location, notes and courses.
+  - An end month in the current month or later reads "Expected Mon YYYY"; a past end is a plain range; no end is "Present".
+  - Empty courses / notes / location render nothing (no empty headings or lists).
+  - Loading / error + retry / empty states as for Experience; cards are agentic-build blocks.
+  - Date formatting (pure, fixed "now"): expected vs past vs ongoing, including the boundary month.
+- API data parsing (`data/education.ts`): rejects missing fields, wrong types, malformed months.
 - Experience (3D flythrough):
   - Items render oldest → newest; dates show as "Mon YYYY", a missing end date as "Present".
   - Loading shows skeletons; error shows a message and a working retry; empty list shows an empty state.
@@ -128,10 +135,10 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - 429 → try-later message; 503 → login not configured; network error → couldn't reach server.
   - Success → dashboard.
 - Sign out ends the session on the server and returns to the login form (even if the request fails, the UI does not stay "signed in").
-- Dashboard: ARIA tabs (Messages, Projects, Experiences) with arrow-key navigation; the Messages tab announces the unread count.
+- Dashboard: ARIA tabs (Messages, Projects, Experiences, Education) with arrow-key navigation; the Messages tab announces the unread count.
 - Any admin request answering 401 returns to the login form with a "session expired" notice.
 - Messages: newest first; unread ones are marked; opening an unread message marks it read on the server; "Mark unread" reverts it; reply is a `mailto:` link; delete needs hold-to-confirm and removes it.
-- Projects and experiences (one field spec drives parsing, form and request body):
+- Projects, experiences and education (one field spec drives parsing, form and request body):
   - List shows drafts with a "Draft" badge; load failure shows an error with a working retry.
   - "New" opens an empty editor dialog; saving POSTs exactly the form's fields (bullets one per line, tech comma-separated, blank optional fields as `null`) and the list refreshes.
   - "Edit" opens the editor pre-filled; saving PUTs to that record.
@@ -180,6 +187,11 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
   - Only published; never exposes `published`, `position`, timestamps.
 - Database: project end before start is rejected; an image without alt text is rejected.
 
+- `GET /api/education`:
+  - Empty table → `[]`; newest start first; on the same start, ongoing first, then later end; then id.
+  - Only published; never exposes `published` or timestamps; dates as `YYYY-MM`, ongoing `end: null`.
+- Database: education end before start is rejected.
+
 ### Migrations
 - `alembic upgrade head` on an empty database produces exactly the schema the models declare (no drift).
 
@@ -201,10 +213,10 @@ Stacks: **Vitest + Testing Library** (frontend), **pytest + FastAPI TestClient**
 
 ### Admin API (`/api/lfs/*`)
 - Every route returns 401 without a valid session (checked for every method and path).
-- Experiences and projects:
+- Experiences, projects and education:
   - `GET` lists drafts too, in the public display order, with `published`, timestamps (and `position` for projects).
   - `POST` → 201 with the stored record; `PUT /{id}` replaces it entirely; `DELETE /{id}` → 204. Unknown id → 404 (and nothing changes); non-numeric or out-of-range id → 422 (never a 500).
-  - Validation (422, nothing stored): unknown fields, missing required fields, blank/whitespace-only or oversized text, NUL characters, too many bullets/tech items, months not `YYYY-MM` (e.g. `2024-13`, `2024-01-15`, `202401`), end before start, links that are not absolute `http(s)` (`javascript:`, `ftp:`, relative), image paths that are protocol-relative (`//evil.example`), an image without alt text.
+  - Validation (422, nothing stored): unknown fields, missing required fields, blank/whitespace-only or oversized text, NUL characters, too many bullets/tech/notes/courses items, months not `YYYY-MM` (e.g. `2024-13`, `2024-01-15`, `202401`), end before start, links that are not absolute `http(s)` (`javascript:`, `ftp:`, relative), image paths that are protocol-relative (`//evil.example`), an image without alt text.
   - Text is trimmed; empty optional text becomes `null`.
   - Unpublishing removes the item from the public endpoint; publishing adds it.
   - Markup and SQL-looking text are stored and returned verbatim.

@@ -1,6 +1,7 @@
 /** Single source of truth for page sections: drives both the navbar and the home page. */
 export const SECTIONS = [
   { id: "about", label: "About" },
+  { id: "education", label: "Education" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },

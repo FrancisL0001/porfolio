@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import contact, experiences, health, lfs, projects
+from app.api import contact, education, experiences, health, lfs, projects
 from app.core.config import Settings, get_settings
 from app.core.rate_limit import RateLimiter
 
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router, prefix="/api")
     app.include_router(experiences.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
+    app.include_router(education.router, prefix="/api")
     app.include_router(contact.router, prefix="/api")
     app.include_router(lfs.router, prefix="/api")
     return app
