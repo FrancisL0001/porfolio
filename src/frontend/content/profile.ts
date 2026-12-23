@@ -3,7 +3,7 @@
  * the API; this is the copy that only changes when the site is redeployed.
  */
 export const profile = {
-  name: "Francois Leutou",
+  name: "Francois Sandy Leutou",
   summary: "Math-CS at Brown University. I build full-stack web apps and machine learning systems.",
   tags: ["software engineering", "machine learning", "system design"],
   links: [
