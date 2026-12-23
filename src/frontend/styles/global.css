@@ -96,7 +96,7 @@ body::before,
 body::before {
   background:
     /* The sun: a small soft disc with a halo, high in the top right. */
-    radial-gradient(circle at calc(100% - 120px) 140px, #fffef7 0 22px, rgb(255 251 232 / 0.85) 27px, rgb(255 246 214 / 0.35) 60px, transparent 150px),
+    radial-gradient(circle at calc(100% - 120px) 140px, #fffdf0 0 20px, #fff3c9 23px, rgb(255 236 180 / 0.55) 25px, rgb(255 240 200 / 0.3) 55px, transparent 150px),
     radial-gradient(circle at 100% 0%, rgb(255 246 222 / 0.9), rgb(255 250 238 / 0.5) 18%, transparent 40%),
     radial-gradient(ellipse 40% 80% at 0% 30%, #ffffff, rgb(255 255 255 / 0.75) 35%, transparent 75%),
     radial-gradient(ellipse 40% 80% at 100% 30%, #ffffff, rgb(255 255 255 / 0.75) 35%, transparent 75%),
