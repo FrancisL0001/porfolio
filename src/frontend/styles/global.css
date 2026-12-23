@@ -7,7 +7,7 @@
 
 /* Theme values. Components use the Tailwind tokens below, never these directly. */
 :root {
-  --bg: #e8f1fb;
+  --bg: #e1ecf9;
   --surface: #ffffff;
   --fg: #0d1b34;
   --muted: #3f5372;
@@ -81,7 +81,7 @@ body {
 
 /* Sky behind the page, fixed and purely decorative.
    Light: a daytime sky, sun-bright white at the sides over a pale blue center,
-   with a warm glare in the top right.
+   with a small sun and its warm glare in the top right.
    Dark: a midnight gradient with a static star field (::before)
    and a sparser layer of brighter stars that slowly twinkle (::after). */
 body::before,
@@ -95,10 +95,12 @@ body::before,
 
 body::before {
   background:
+    /* The sun: a small soft disc with a halo, high in the top right. */
+    radial-gradient(circle at calc(100% - 120px) 140px, #fffef7 0 22px, rgb(255 251 232 / 0.85) 27px, rgb(255 246 214 / 0.35) 60px, transparent 150px),
     radial-gradient(circle at 100% 0%, rgb(255 246 222 / 0.9), rgb(255 250 238 / 0.5) 18%, transparent 40%),
     radial-gradient(ellipse 40% 80% at 0% 30%, #ffffff, rgb(255 255 255 / 0.75) 35%, transparent 75%),
     radial-gradient(ellipse 40% 80% at 100% 30%, #ffffff, rgb(255 255 255 / 0.75) 35%, transparent 75%),
-    linear-gradient(to bottom, #d3e5f8, #e2eefb 50%, #edf4fd);
+    linear-gradient(to bottom, #c9def6, #d9e8f9 50%, #e5effc);
 }
 
 [data-theme="dark"] body::before {
