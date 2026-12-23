@@ -220,6 +220,7 @@ Production layout: site on `example.com` (Vercel), API on `api.example.com` (Rai
   - CORS preflight from the site origin allows credentials and the admin methods; other origins get no CORS headers.
   - Full admin flow from the site origin: login → Secure cookie → session check → admin list → logout.
   - Per-IP rate limits key on `X-Real-IP`: different visitors are limited independently.
+- Favicon (manual): the tab and iOS home-screen icon show the cropped portrait drawing, not the blank globe; `/favicon.png` and `/apple-touch-icon.png` are served as static files, not the SPA fallback.
 - `vercel.json`: unknown paths (e.g. `/lfs`, typos) fall back to `index.html`; hashed assets are cached immutably; security headers on every response; `/lfs` gets `X-Robots-Tag: noindex`; no rewrite proxies `/api` (the API is called directly).
 - _Manual after first deploy: log in to `/lfs` on the real domain; check the API sees distinct visitor IPs (two networks); confirm the migration ran in Railway's pre-deploy logs._
 
