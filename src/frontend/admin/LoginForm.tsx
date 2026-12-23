@@ -77,7 +77,7 @@ export function LoginForm({ onSignedIn, notice = null }: { onSignedIn: () => voi
         <button
           type="submit"
           disabled={pending}
-          className="mt-6 w-full cursor-pointer rounded-lg bg-accent px-4 py-2.5 font-medium text-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
+          className="mt-6 w-full cursor-pointer rounded-lg bg-primary shadow-glow px-4 py-2.5 font-medium text-primary-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? "Signing in…" : "Sign in"}
         </button>

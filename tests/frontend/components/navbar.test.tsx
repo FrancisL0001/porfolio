@@ -159,7 +159,7 @@ describe("footer", () => {
 
   it("signs off with the year, profiles, resume and a way back to the top", () => {
     renderApp("/");
-    expect(footer().textContent).toContain(`© ${new Date().getFullYear()} Francois Leutou`);
+    expect(footer().textContent).toContain(`© ${new Date().getFullYear()} Francois Sandy Leutou`);
     const nav = within(footer()).getByRole("navigation", { name: "Footer" });
     for (const name of [/GitHub/, /LinkedIn/]) {
       const link = within(nav).getByRole("link", { name });

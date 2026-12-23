@@ -46,7 +46,7 @@ export function Skills() {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setSelected(i)}
               className={`relative min-h-11 shrink-0 cursor-pointer rounded-full px-4 font-mono text-sm transition-colors duration-200 ${
-                isSelected ? "text-accent-fg" : "text-muted hover:text-fg"
+                isSelected ? "text-primary-fg" : "text-muted hover:text-fg"
               }`}
             >
               {/* Tap pill glide: one shared pill that slides to the selected tab. */}
@@ -54,7 +54,7 @@ export function Skills() {
                 <motion.span
                   layoutId={`${baseId}-pill`}
                   aria-hidden
-                  className="absolute inset-0 rounded-full bg-accent"
+                  className="absolute inset-0 rounded-full bg-primary shadow-glow"
                   transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}

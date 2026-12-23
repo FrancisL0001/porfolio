@@ -79,7 +79,7 @@ export function Navbar() {
           <a
             href={RESUME_URL}
             download={RESUME_FILENAME}
-            className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition-opacity duration-200 hover:opacity-90"
+            className="flex items-center gap-2 rounded-full bg-primary shadow-glow px-4 py-2 text-sm font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
           >
             <Download aria-hidden size={16} />
             Resume

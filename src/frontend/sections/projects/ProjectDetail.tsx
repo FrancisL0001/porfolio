@@ -113,7 +113,7 @@ export function ProjectDetail({ project, origin, onClose }: ProjectDetailProps) 
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${label} (opens in a new tab)`}
-                    className="flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-accent-fg transition-opacity duration-200 hover:opacity-90"
+                    className="flex min-h-11 items-center gap-2 rounded-full bg-primary shadow-glow px-5 text-sm font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
                   >
                     {label}
                     <ArrowUpRight aria-hidden size={16} />

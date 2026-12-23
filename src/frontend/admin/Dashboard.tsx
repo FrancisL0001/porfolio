@@ -66,7 +66,7 @@ export function Dashboard({ onSignOut }: { onSignOut: () => void }) {
               >
                 {tab.label}
                 {count && (
-                  <span aria-hidden className="rounded-full bg-accent px-1.5 font-mono text-[11px] text-accent-fg">
+                  <span aria-hidden className="rounded-full bg-primary px-1.5 font-mono text-[11px] text-primary-fg">
                     {count}
                   </span>
                 )}

@@ -42,7 +42,7 @@ export function Hero() {
           <Magnetic>
             <a
               href="#projects"
-              className="flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 font-medium text-accent-fg transition-opacity duration-200 hover:opacity-90"
+              className="flex min-h-11 items-center gap-2 rounded-full bg-primary shadow-glow px-6 font-medium text-primary-fg transition-opacity duration-200 hover:opacity-90"
             >
               See my work
               <ArrowDown aria-hidden size={16} />

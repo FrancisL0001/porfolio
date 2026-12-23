@@ -48,7 +48,7 @@ export function ProgressButton({ state, children, loadingLabel }: ProgressButton
       <button
         type="submit"
         disabled={busy}
-        className="flex min-h-11 w-56 cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 font-medium text-accent-fg disabled:cursor-default"
+        className="flex min-h-11 w-56 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary shadow-glow px-6 font-medium text-primary-fg disabled:cursor-default"
       >
         {state === "idle" ? children : state === "loading" ? "Sending…" : "Sent"}
       </button>
@@ -66,7 +66,7 @@ export function ProgressButton({ state, children, loadingLabel }: ProgressButton
         animate={busy ? { width: "100%", height: 12 } : { width: "14rem", height: 44 }}
         transition={{ duration: MORPH_S, ease: [0.65, 0, 0.35, 1] }}
         className={`relative cursor-pointer overflow-hidden rounded-full font-medium disabled:cursor-default ${
-          busy ? "bg-line" : "bg-accent text-accent-fg hover:opacity-90"
+          busy ? "bg-line" : "bg-primary text-primary-fg shadow-glow hover:opacity-90"
         }`}
       >
         <motion.span
@@ -82,7 +82,7 @@ export function ProgressButton({ state, children, loadingLabel }: ProgressButton
             <motion.span
               aria-hidden
               data-testid="liquid"
-              className="absolute inset-0 bg-accent"
+              className="absolute inset-0 bg-primary"
               initial={{ x: "-100%" }}
               animate={state === "done" ? { x: "0%" } : { x: FILL_X }}
               transition={
