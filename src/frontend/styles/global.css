@@ -18,6 +18,11 @@
   --primary: #2563eb;
   --primary-fg: #ffffff;
   --glow: 0 6px 20px rgb(37 99 235 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  /* Generated code visual (projects without a screenshot): a dark editor that stands out on the day sky. */
+  --code-bg: #0f1b34;
+  --code-fg: #e6ecfa;
+  --code-muted: #7d8bab;
+  --code-accent: #7aa2ff;
 }
 
 [data-theme="dark"] {
@@ -31,6 +36,10 @@
   --primary: #2f6bff;
   --primary-fg: #ffffff;
   --glow: 0 0 22px rgb(64 120 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --code-bg: var(--bg);
+  --code-fg: var(--fg);
+  --code-muted: var(--muted);
+  --code-accent: var(--accent);
 }
 
 @theme inline {
@@ -44,6 +53,10 @@
   --color-primary: var(--primary);
   --color-primary-fg: var(--primary-fg);
   --shadow-glow: var(--glow);
+  --color-code-bg: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+  --color-code-muted: var(--code-muted);
+  --color-code-accent: var(--code-accent);
 
   /* Agent cursor colors: identical in both themes. */
   --color-agent-coral: #ff6b5b;
@@ -72,10 +85,12 @@ body {
 }
 
 /* Dark mode: accent text and accent marks (blinking cursors, dots) glow like the buttons. */
-[data-theme="dark"] .text-accent {
+[data-theme="dark"] .text-accent,
+[data-theme="dark"] .text-code-accent {
   text-shadow: 0 0 12px rgb(74 128 255 / 0.6);
 }
-[data-theme="dark"] .animate-blink.bg-accent {
+[data-theme="dark"] .animate-blink.bg-accent,
+[data-theme="dark"] .animate-blink.bg-code-accent {
   box-shadow: 0 0 10px rgb(74 128 255 / 0.7);
 }
 
